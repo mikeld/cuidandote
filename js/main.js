@@ -44,14 +44,30 @@ if (revealEls.length && 'IntersectionObserver' in window) {
 
 // ── Cookie banner ─────────────────────────────────────────────────
 const banner = document.getElementById('cookie-banner');
-if (banner && !localStorage.getItem('cookies_ok')) {
+function getCookie(name) {
+  return document.cookie
+    .split('; ')
+    .find(row => row.startsWith(`${name}=`))
+    ?.split('=')[1];
+}
+function setCookie(name, value) {
+  const maxAge = 60 * 60 * 24 * 180;
+  document.cookie = `${name}=${value}; max-age=${maxAge}; path=/; SameSite=Lax`;
+}
+const savedCookieChoice = getCookie('cookies_ok') || localStorage.getItem('cookies_ok');
+if (savedCookieChoice && !getCookie('cookies_ok')) {
+  setCookie('cookies_ok', savedCookieChoice);
+}
+if (banner && !savedCookieChoice) {
   banner.hidden = false;
   document.getElementById('cookie-accept')?.addEventListener('click', () => {
     localStorage.setItem('cookies_ok', 'accept');
+    setCookie('cookies_ok', 'accept');
     banner.hidden = true;
   });
   document.getElementById('cookie-decline')?.addEventListener('click', () => {
     localStorage.setItem('cookies_ok', 'decline');
+    setCookie('cookies_ok', 'decline');
     banner.hidden = true;
   });
 }

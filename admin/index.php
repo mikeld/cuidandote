@@ -55,6 +55,8 @@ if ($loggedIn && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Guardar textos de inicio
     if ($accion === 'guardar_inicio') {
+        $temaMenu = $_POST['tema_menu'] ?? 'claro';
+        $content['inicio']['tema_menu']     = in_array($temaMenu, ['claro', 'azul'], true) ? $temaMenu : 'claro';
         $content['inicio']['mision_texto']  = trim($_POST['mision_texto'] ?? '');
         $content['inicio']['premio_titulo'] = trim($_POST['premio_titulo'] ?? '');
         $content['inicio']['premio_texto']  = trim($_POST['premio_texto'] ?? '');
@@ -66,7 +68,9 @@ if ($loggedIn && $_SERVER['REQUEST_METHOD'] === 'POST') {
     // Guardar vídeos (quiénes somos)
     if ($accion === 'guardar_videos') {
         $ids = array_map('trim', $_POST['video_ids'] ?? []);
+        $titulos = array_map('trim', $_POST['video_titulos'] ?? []);
         $content['quienes_somos']['video_ids'] = array_values($ids);
+        $content['quienes_somos']['video_titulos'] = array_values($titulos);
         saveContent($content);
         $mensaje = flash('Vídeos guardados.');
     }
@@ -314,9 +318,17 @@ $tab = $_GET['tab'] ?? 'galeria';
         <p class="text-muted small">Pega el <strong>ID de YouTube</strong> de cada vídeo. Lo encuentras en la URL: youtube.com/watch?v=<strong>ESTE_ES_EL_ID</strong></p>
         <form method="post">
           <input type="hidden" name="accion" value="guardar_videos" />
-          <?php foreach (($content['quienes_somos']['video_ids'] ?? ['','']) as $i => $vid): ?>
-            <div class="mb-3">
-              <label class="form-label fw-semibold">Vídeo <?= $i+1 ?></label>
+          <?php
+            $videoIds = $content['quienes_somos']['video_ids'] ?? ['', ''];
+            $videoTitulos = $content['quienes_somos']['video_titulos'] ?? [];
+          ?>
+          <?php foreach ($videoIds as $i => $vid): ?>
+            <div class="border rounded p-3 mb-3">
+              <label class="form-label fw-semibold">Título visible</label>
+              <input type="text" name="video_titulos[]" class="form-control mb-2"
+                     value="<?= htmlspecialchars($videoTitulos[$i] ?? ('Vídeo ' . ($i + 1))) ?>"
+                     placeholder="p.ej. Charla y presentación" />
+              <label class="form-label fw-semibold">ID de YouTube</label>
               <input type="text" name="video_ids[]" class="form-control font-monospace"
                      value="<?= htmlspecialchars($vid) ?>"
                      placeholder="p.ej. dQw4w9WgXcQ" />
@@ -428,6 +440,23 @@ $tab = $_GET['tab'] ?? 'galeria';
         <form method="post">
           <input type="hidden" name="accion" value="guardar_inicio" />
           <?php $ini = $content['inicio']; ?>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Tema del menú</label>
+            <div class="d-flex flex-column gap-2">
+              <label class="border rounded p-3">
+                <input type="radio" name="tema_menu" value="claro" class="form-check-input me-2"
+                  <?= (($ini['tema_menu'] ?? 'claro') !== 'azul') ? 'checked' : '' ?> />
+                <strong>Claro</strong>
+                <span class="text-muted small d-block ms-4">Menú superior blanco con el logo en azul.</span>
+              </label>
+              <label class="border rounded p-3">
+                <input type="radio" name="tema_menu" value="azul" class="form-check-input me-2"
+                  <?= (($ini['tema_menu'] ?? 'claro') === 'azul') ? 'checked' : '' ?> />
+                <strong>Azul</strong>
+                <span class="text-muted small d-block ms-4">Menú azul con marca central en blanco y enlaces claros.</span>
+              </label>
+            </div>
+          </div>
           <div class="mb-3">
             <label class="form-label fw-semibold">ID vídeo de inicio (YouTube)</label>
             <input type="text" name="video_id" class="form-control font-monospace"

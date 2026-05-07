@@ -1,5 +1,6 @@
 {
   "inicio": {
+    "tema_menu": "claro",
     "video_id": "",
     "mision_texto": "En CUIDANDO-T queremos el bienestar de las personas en el centro de todo lo que hacemos. Creemos firmemente que unas condiciones laborales justas son esenciales para garantizar un cuidado más humano y de calidad.",
     "premio_titulo": "Reconocimiento de la Comunidad Foral de Navarra",
@@ -7,7 +8,8 @@
   },
   "quienes_somos": {
     "galeria": ["g1.jpg", "g2.jpg", "g3.jpg", "g4.jpg", "g5.jpg", "g6.jpg"],
-    "video_ids": ["", ""]
+    "video_ids": ["", ""],
+    "video_titulos": ["Charla y presentación", "Experiencias CUIDANDO-T"]
   },
   "servicios": {
     "lista": [

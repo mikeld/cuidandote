@@ -20,6 +20,7 @@
       <a class="nav__logo" href="index.html" aria-label="CUIDANDO-T Inicio">
         <img src="assets/logo.png" alt="Logo CUIDANDO-T Servicios Integrales" />
       </a>
+      <a class="nav__brand-text" href="index.html" aria-label="CUIDANDO-T Inicio">CUIDANDO-<span>T</span></a>
       <button class="nav__hamburger" aria-label="Abrir menú">
         <span></span><span></span><span></span>
       </button>
@@ -54,8 +55,10 @@
 
   <!-- ── Lista de servicios ─────────────────────────────────── -->
   <section class="seccion-lista reveal">
-    <h2 class="seccion-lista__titulo">Nuestros Servicios</h2>
-    <p class="seccion-lista__subtitulo">Tus seres queridos, en las mejores manos</p>
+    <div class="servicios-heading">
+      <h2 class="seccion-lista__titulo">Nuestros Servicios</h2>
+      <p class="seccion-lista__subtitulo">Tus seres queridos, en las mejores manos</p>
+    </div>
     <ul id="servicios-lista" class="lista-servicios">
       <li>Cuidado de personas en domicilios, hospitales o instituciones (por horas)</li>
       <li>Acompañamiento al médico</li>
@@ -68,6 +71,13 @@
       <li>Servicio de masaje</li>
       <li>Cuidado y paseo de mascotas</li>
     </ul>
+  </section>
+
+  <section class="servicios-cta reveal">
+    <div class="servicios-cta__inner">
+      <p class="servicios-cta__texto">Cuidados personalizados, cercanos y adaptados a cada situación.</p>
+      <a class="servicios-cta__btn" href="contacto.html">Contactar</a>
+    </div>
   </section>
 
   <!-- ── Imagen cierre ──────────────────────────────────────── -->
@@ -93,7 +103,7 @@
             <li><a href="quienes-somos.html">Quiénes Somos</a></li>
             <li><a href="servicios.html">Servicios</a></li>
             <li><a href="contacto.html">Contacto</a></li>
-            <li><a href="#">Intranet socios</a></li>
+            <li><a href="admin/">Administración</a></li>
           </ul>
         </div>
         <div class="footer__col">

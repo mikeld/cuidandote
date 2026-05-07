@@ -20,6 +20,7 @@
       <a class="nav__logo" href="index.html" aria-label="CUIDANDO-T Inicio">
         <img src="assets/logo.png" alt="Logo CUIDANDO-T Servicios Integrales" />
       </a>
+      <a class="nav__brand-text" href="index.html" aria-label="CUIDANDO-T Inicio">CUIDANDO-<span>T</span></a>
       <button class="nav__hamburger" aria-label="Abrir menú">
         <span></span><span></span><span></span>
       </button>
@@ -83,6 +84,15 @@
         <rect x="300" y="254" width="250" height="54" rx="27" fill="url(#gp)" filter="url(#sombra)"/>
         <text x="425" y="287" text-anchor="middle" fill="white" font-family="Nunito, sans-serif" font-weight="800" font-size="12.5" letter-spacing="0.8">VOLUNTARIAS-OS</text>
       </svg>
+      <div class="orgchart-mobile" aria-hidden="true">
+        <span class="org-pill org-pill--teal">Usuarios-as</span>
+        <span class="org-line"></span>
+        <span class="org-pill org-pill--teal">Socios-as</span>
+        <div class="org-split">
+          <span class="org-pill org-pill--pink">Trabajadoras-es</span>
+          <span class="org-pill org-pill--pink">Voluntarias-os</span>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -102,7 +112,7 @@
   </section>
 
   <!-- ── Vídeos ─────────────────────────────────────────────── -->
-  <section class="seccion-videos reveal">
+  <section class="seccion-videos reveal" hidden>
     <h2 class="seccion-videos__titulo">Vídeo</h2>
     <p class="seccion-videos__subtitulo">Charlas y eventos</p>
     <div id="videos-container" class="videos-grid">
@@ -142,7 +152,7 @@
             <li><a href="quienes-somos.html">Quiénes Somos</a></li>
             <li><a href="servicios.html">Servicios</a></li>
             <li><a href="contacto.html">Contacto</a></li>
-            <li><a href="#">Intranet socios</a></li>
+            <li><a href="admin/">Administración</a></li>
           </ul>
         </div>
         <div class="footer__col">

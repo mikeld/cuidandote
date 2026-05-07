@@ -8,6 +8,8 @@
   } catch { return; }
 
   const page = document.body.dataset.page;
+  const temaMenu = data.inicio?.tema_menu === 'azul' ? 'azul' : 'claro';
+  document.body.classList.toggle('tema-menu-azul', temaMenu === 'azul');
 
   // ── Helpers ──────────────────────────────────────────────────────
   function set(id, html) {
@@ -18,11 +20,30 @@
     const el = document.getElementById(id);
     if (el) el.setAttribute(attribute, value);
   }
+  function formatMission(text = '') {
+    const clean = String(text).trim();
+    const match = clean.match(/^(.+?[.!?])\s+(.+)$/s);
+    if (!match) return clean;
+    return `<span>${match[1]}</span><strong>${match[2]}</strong>`;
+  }
+  function escapeHtml(text = '') {
+    return String(text).replace(/[&<>"']/g, char => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#039;'
+    }[char]));
+  }
+  function youtubeId(id = '') {
+    const clean = String(id).trim();
+    return /^[a-zA-Z0-9_-]{6,}$/.test(clean) ? clean : '';
+  }
 
   // ── INICIO ────────────────────────────────────────────────────────
   if (page === 'inicio') {
     const d = data.inicio;
-    set('mision-texto', d.mision_texto);
+    set('mision-texto', formatMission(d.mision_texto));
     set('premio-titulo', d.premio_titulo);
     set('premio-texto', d.premio_texto);
 
@@ -50,9 +71,11 @@
     const galEl = document.getElementById('galeria-grid');
     if (galEl && d.galeria?.length) {
       galEl.innerHTML = d.galeria.map((img, i) =>
-        `<img src="assets/galeria/${img}" alt="Foto galería ${i+1}"
-              loading="lazy" data-lightbox="${i}"
-              style="cursor:pointer" />`
+        `<button class="galeria-item ${i === 0 ? 'galeria-item--grande' : ''}"
+                 type="button" data-lightbox="${i}"
+                 aria-label="Abrir foto de galería ${i + 1}">
+           <img src="assets/galeria/${img}" alt="Foto galería ${i+1}" loading="lazy" />
+         </button>`
       ).join('');
       initLightbox(d.galeria.map(img => `assets/galeria/${img}`));
     }
@@ -60,15 +83,30 @@
     // Vídeos
     const vidEl = document.getElementById('videos-container');
     if (vidEl) {
-      vidEl.innerHTML = (d.video_ids || []).map((id, i) => id
-        ? `<div class="video-embed">
-             <iframe src="https://www.youtube.com/embed/${id}"
-                     title="Vídeo ${i+1}" frameborder="0"
-                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                     allowfullscreen></iframe>
-           </div>`
-        : `<div class="video-placeholder">VÍDEO ${i+1}</div>`
-      ).join('');
+      const videos = (d.video_ids || [])
+        .map((id, i) => ({
+          id: youtubeId(id),
+          titulo: escapeHtml(d.video_titulos?.[i] || `Vídeo ${i + 1}`)
+        }))
+        .filter(video => video.id);
+
+      const section = vidEl.closest('.seccion-videos');
+      if (!videos.length) {
+        if (section) section.hidden = true;
+      } else {
+        if (section) section.hidden = false;
+        vidEl.innerHTML = videos.map(video => `
+          <article class="video-card">
+            <div class="video-embed">
+              <iframe src="https://www.youtube.com/embed/${video.id}"
+                      title="${video.titulo}" frameborder="0"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowfullscreen></iframe>
+            </div>
+            <p class="video-card__titulo">${video.titulo}</p>
+          </article>
+        `).join('');
+      }
     }
   }
 
@@ -77,7 +115,12 @@
     const lista = data.servicios?.lista;
     const el = document.getElementById('servicios-lista');
     if (el && lista?.length) {
-      el.innerHTML = lista.map(s => `<li>${s}</li>`).join('');
+      el.innerHTML = lista.map((s, i) => `
+        <li class="servicio-card">
+          <span class="servicio-card__numero">${String(i + 1).padStart(2, '0')}</span>
+          <span class="servicio-card__texto">${escapeHtml(s)}</span>
+        </li>
+      `).join('');
     }
   }
 
