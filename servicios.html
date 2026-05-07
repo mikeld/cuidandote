@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Servicios CUIDANDO-T — Cuidado de personas, acompañamiento, limpieza y más en domicilios, hospitales e instituciones de Navarra." />
+  <meta property="og:title"       content="CUIDANDO-T · Servicios" />
+  <meta property="og:description" content="Cuidado de personas, acompañamiento al médico, limpieza, mascotas y más en Navarra." />
+  <meta property="og:image"       content="assets/logo.png" />
+  <meta property="og:type"        content="website" />
+  <title>CUIDANDO-T · Servicios</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body data-page="servicios">
+
+  <!-- ── Navegación ─────────────────────────────────────────── -->
+  <nav class="nav">
+    <div class="nav__inner">
+      <a class="nav__logo" href="index.html" aria-label="CUIDANDO-T Inicio">
+        <img src="assets/logo.png" alt="Logo CUIDANDO-T Servicios Integrales" />
+      </a>
+      <button class="nav__hamburger" aria-label="Abrir menú">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav__links">
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="quienes-somos.html">Quiénes Somos</a></li>
+        <li><a href="servicios.html" class="activo">Servicios</a></li>
+        <li><a href="contacto.html">Contacto</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ── Hero ───────────────────────────────────────────────── -->
+  <section class="hero">
+    <h1 class="hero__titulo">Servicios</h1>
+    <p class="hero__desc">
+      Ofrecemos servicios de cuidados y acompañamiento a personas en sus
+      domicilios, hospitales e instituciones.<br />
+      <span class="pink">Además, contamos con un servicio de limpieza para
+      hogares, edificios y oficinas.</span>
+    </p>
+    <div class="hero__flecha">
+      <img src="assets/flecha-abajo.png" alt="Ir al contenido" />
+    </div>
+  </section>
+
+  <!-- ── Imágenes split ─────────────────────────────────────── -->
+  <div class="seccion-img-split">
+    <img src="assets/servicios-manos1.jpg" alt="Cuidado de personas mayores" loading="lazy" />
+    <img src="assets/servicios-manos2.jpg" alt="Acompañamiento y cuidado" loading="lazy" />
+  </div>
+
+  <!-- ── Lista de servicios ─────────────────────────────────── -->
+  <section class="seccion-lista reveal">
+    <h2 class="seccion-lista__titulo">Nuestros Servicios</h2>
+    <p class="seccion-lista__subtitulo">Tus seres queridos, en las mejores manos</p>
+    <ul id="servicios-lista" class="lista-servicios">
+      <li>Cuidado de personas en domicilios, hospitales o instituciones (por horas)</li>
+      <li>Acompañamiento al médico</li>
+      <li>Acompañamiento y salida de casa para paseos diarios</li>
+      <li>Cuidado de niñas y niños</li>
+      <li>Servicio de compras</li>
+      <li>Plancha</li>
+      <li>Limpieza de domicilios, edificios y oficinas</li>
+      <li>Trabajos de costura</li>
+      <li>Servicio de masaje</li>
+      <li>Cuidado y paseo de mascotas</li>
+    </ul>
+  </section>
+
+  <!-- ── Imagen cierre ──────────────────────────────────────── -->
+  <img class="img-full" src="assets/servicios-manos3.jpg" alt="Cuidado y acompañamiento de personas" loading="lazy" />
+
+  <!-- ── Volver ─────────────────────────────────────────────── -->
+  <div class="volver">
+    <a href="index.html">↑ Volver a inicio</a>
+  </div>
+
+  <!-- ── Footer ─────────────────────────────────────────────── -->
+  <footer class="footer">
+    <div class="footer__inner">
+      <div class="footer__cols">
+        <div class="footer__col">
+          <img src="assets/logo.png" alt="CUIDANDO-T" class="footer__logo" loading="lazy" />
+          <p class="footer__slogan">Servicios Integrales</p>
+        </div>
+        <div class="footer__col">
+          <p class="footer__col-titulo">Páginas</p>
+          <ul class="footer__links">
+            <li><a href="index.html">Inicio</a></li>
+            <li><a href="quienes-somos.html">Quiénes Somos</a></li>
+            <li><a href="servicios.html">Servicios</a></li>
+            <li><a href="contacto.html">Contacto</a></li>
+            <li><a href="#">Intranet socios</a></li>
+          </ul>
+        </div>
+        <div class="footer__col">
+          <p class="footer__col-titulo">Contacto</p>
+          <p class="footer__dato"><a href="mailto:cuidandote.serviciosintegrales@gmail.com">cuidandote.serviciosintegrales@gmail.com</a></p>
+          <p class="footer__dato"><a href="tel:+34611934582">611 93 45 82</a></p>
+          <p class="footer__col-titulo" style="margin-top:1rem">Colaboradores</p>
+          <div class="footer__colaboradores">
+            <img src="assets/innova.png" alt="Innova Fund" loading="lazy" />
+            <img src="assets/esain.png"  alt="ESAIN" loading="lazy" />
+          </div>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <a href="aviso-legal.html">Aviso legal, cookies y privacidad</a>
+        <span>© 2025 CUIDANDO-T Servicios Integrales</span>
+      </div>
+    </div>
+  </footer>
+
+  <div id="cookie-banner" class="cookie-banner" hidden>
+    <p>Usamos cookies técnicas para el funcionamiento del sitio. <a href="aviso-legal.html">Más info</a>.</p>
+    <div class="cookie-btns">
+      <button id="cookie-accept"  class="cookie-btn cookie-btn--accept">Aceptar</button>
+      <button id="cookie-decline" class="cookie-btn cookie-btn--decline">Solo esenciales</button>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script src="js/content.js"></script>
+</body>
+</html>

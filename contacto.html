@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Contacto CUIDANDO-T — Estella, Tierra Estella, Pamplona y Comarca de Pamplona. Escríbenos o llámanos." />
+  <meta property="og:title"       content="CUIDANDO-T · Contacto" />
+  <meta property="og:description" content="Contáctanos en Estella, Pamplona y Comarca. Email, teléfono y formulario." />
+  <meta property="og:image"       content="assets/logo.png" />
+  <meta property="og:type"        content="website" />
+  <title>CUIDANDO-T · Contacto</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body data-page="contacto">
+
+  <!-- ── Navegación ─────────────────────────────────────────── -->
+  <nav class="nav">
+    <div class="nav__inner">
+      <a class="nav__logo" href="index.html" aria-label="CUIDANDO-T Inicio">
+        <img src="assets/logo.png" alt="Logo CUIDANDO-T Servicios Integrales" />
+      </a>
+      <button class="nav__hamburger" aria-label="Abrir menú">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav__links">
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="quienes-somos.html">Quiénes Somos</a></li>
+        <li><a href="servicios.html">Servicios</a></li>
+        <li><a href="contacto.html" class="activo">Contacto</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ── Hero ───────────────────────────────────────────────── -->
+  <section class="hero">
+    <h1 class="hero__titulo">Contacto</h1>
+    <p id="contacto-zonas" class="hero__desc pink">
+      Operamos en Estella, Tierra Estella, Pamplona y Comarca de Pamplona.
+    </p>
+    <div class="hero__flecha">
+      <img src="assets/flecha-abajo.png" alt="Ir al contenido" />
+    </div>
+  </section>
+
+  <!-- ── Info directa ───────────────────────────────────────── -->
+  <section class="seccion-contacto-info reveal">
+    <p id="contacto-email" class="contacto-info__email">
+      <a href="mailto:cuidandote.serviciosintegrales@gmail.com">cuidandote.serviciosintegrales@gmail.com</a>
+    </p>
+    <p id="contacto-tel" class="contacto-info__tel" style="margin-top:0.4rem;">
+      <a href="tel:+34611934582">611 93 45 82</a>
+    </p>
+  </section>
+
+  <!-- ── Formulario de contacto ─────────────────────────────── -->
+  <section class="seccion-formulario reveal">
+    <div class="formulario-wrap container">
+      <h2 class="formulario__titulo">Escríbenos</h2>
+      <form id="form-contacto" class="formulario" novalidate>
+        <div class="form-group">
+          <label for="f-nombre">Nombre *</label>
+          <input type="text" id="f-nombre" name="nombre" required placeholder="Tu nombre" />
+        </div>
+        <div class="form-group">
+          <label for="f-contacto">Email o teléfono *</label>
+          <input type="text" id="f-contacto" name="contacto" required placeholder="Para responderte" />
+        </div>
+        <div class="form-group">
+          <label for="f-mensaje">Mensaje *</label>
+          <textarea id="f-mensaje" name="mensaje" rows="5" required placeholder="¿En qué podemos ayudarte?"></textarea>
+        </div>
+        <button type="submit" class="formulario__btn">Enviar mensaje</button>
+        <p id="form-feedback" class="form-feedback" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ── Testimonios ────────────────────────────────────────── -->
+  <section class="seccion-testimonios reveal">
+    <h2 class="testimonios__titulo">Testimonios</h2>
+    <div id="testimonios-lista" class="testimonios-lista">
+      <div class="testimonio">
+        <blockquote>«Son gente estupenda y cuidaron de nuestra madre con mucho cariño, fue una gran ayuda.»</blockquote>
+        <cite>— Paco Perales</cite>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Redes sociales ─────────────────────────────────────── -->
+  <section class="seccion-social reveal">
+    <div class="social-icons">
+      <a id="link-instagram" href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="Instagram CUIDANDO-T">
+        <img src="assets/instagram.png" alt="Instagram" loading="lazy" />
+      </a>
+      <a id="link-facebook" href="https://www.facebook.com/" target="_blank" rel="noopener" aria-label="Facebook CUIDANDO-T">
+        <img src="assets/facebook.png" alt="Facebook" loading="lazy" />
+      </a>
+      <a id="link-whatsapp" href="https://wa.me/34611934582" target="_blank" rel="noopener" aria-label="WhatsApp CUIDANDO-T">
+        <img src="assets/whatsapp.png" alt="WhatsApp" loading="lazy" />
+      </a>
+    </div>
+  </section>
+
+  <!-- ── Logo central ───────────────────────────────────────── -->
+  <section class="seccion-logo-central reveal">
+    <img src="assets/logo.png" alt="CUIDANDO-T Servicios Integrales" loading="lazy" />
+  </section>
+
+  <!-- ── Foto equipo ────────────────────────────────────────── -->
+  <section class="seccion-foto-equipo">
+    <img class="foto-equipo" src="assets/equipo.jpg" alt="Equipo CUIDANDO-T Servicios Integrales" loading="lazy" />
+  </section>
+
+  <!-- ── Volver ─────────────────────────────────────────────── -->
+  <div class="volver">
+    <a href="index.html">↑ Volver a inicio</a>
+  </div>
+
+  <!-- ── Footer ─────────────────────────────────────────────── -->
+  <footer class="footer">
+    <div class="footer__inner">
+      <div class="footer__cols">
+        <div class="footer__col">
+          <img src="assets/logo.png" alt="CUIDANDO-T" class="footer__logo" loading="lazy" />
+          <p class="footer__slogan">Servicios Integrales</p>
+        </div>
+        <div class="footer__col">
+          <p class="footer__col-titulo">Páginas</p>
+          <ul class="footer__links">
+            <li><a href="index.html">Inicio</a></li>
+            <li><a href="quienes-somos.html">Quiénes Somos</a></li>
+            <li><a href="servicios.html">Servicios</a></li>
+            <li><a href="contacto.html">Contacto</a></li>
+            <li><a href="#">Intranet socios</a></li>
+          </ul>
+        </div>
+        <div class="footer__col">
+          <p class="footer__col-titulo">Contacto</p>
+          <p class="footer__dato"><a href="mailto:cuidandote.serviciosintegrales@gmail.com">cuidandote.serviciosintegrales@gmail.com</a></p>
+          <p class="footer__dato"><a href="tel:+34611934582">611 93 45 82</a></p>
+          <p class="footer__col-titulo" style="margin-top:1rem">Colaboradores</p>
+          <div class="footer__colaboradores">
+            <img src="assets/innova.png" alt="Innova Fund" loading="lazy" />
+            <img src="assets/esain.png"  alt="ESAIN" loading="lazy" />
+          </div>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <a href="aviso-legal.html">Aviso legal, cookies y privacidad</a>
+        <span>© 2025 CUIDANDO-T Servicios Integrales</span>
+      </div>
+    </div>
+  </footer>
+
+  <div id="cookie-banner" class="cookie-banner" hidden>
+    <p>Usamos cookies técnicas para el funcionamiento del sitio. <a href="aviso-legal.html">Más info</a>.</p>
+    <div class="cookie-btns">
+      <button id="cookie-accept"  class="cookie-btn cookie-btn--accept">Aceptar</button>
+      <button id="cookie-decline" class="cookie-btn cookie-btn--decline">Solo esenciales</button>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script src="js/content.js"></script>
+</body>
+</html>

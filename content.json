@@ -1,0 +1,40 @@
+{
+  "inicio": {
+    "video_id": "",
+    "mision_texto": "En CUIDANDO-T queremos el bienestar de las personas en el centro de todo lo que hacemos. Creemos firmemente que unas condiciones laborales justas son esenciales para garantizar un cuidado más humano y de calidad.",
+    "premio_titulo": "Reconocimiento de la Comunidad Foral de Navarra",
+    "premio_texto": "CUIDANDO-T ha recibido el reconocimiento institucional de la Comunidad Foral de Navarra por su labor en el ámbito de la Economía Social y Solidaria, y su compromiso con el cuidado digno de las personas."
+  },
+  "quienes_somos": {
+    "galeria": ["g1.jpg", "g2.jpg", "g3.jpg", "g4.jpg", "g5.jpg", "g6.jpg"],
+    "video_ids": ["", ""]
+  },
+  "servicios": {
+    "lista": [
+      "Cuidado de personas en domicilios, hospitales o instituciones (por horas)",
+      "Acompañamiento al médico",
+      "Acompañamiento y salida de casa para paseos diarios",
+      "Cuidado de niñas y niños",
+      "Servicio de compras",
+      "Plancha",
+      "Limpieza de domicilios, edificios y oficinas",
+      "Trabajos de costura",
+      "Servicio de masaje",
+      "Cuidado y paseo de mascotas"
+    ]
+  },
+  "contacto": {
+    "email": "cuidandote.serviciosintegrales@gmail.com",
+    "telefono": "611 93 45 82",
+    "zonas": "Operamos en Estella, Tierra Estella, Pamplona y Comarca de Pamplona.",
+    "testimonios": [
+      {
+        "texto": "Son gente estupenda y cuidaron de nuestra madre con mucho cariño, fue una gran ayuda.",
+        "autor": "Paco Perales"
+      }
+    ],
+    "instagram": "https://www.instagram.com/",
+    "facebook": "https://www.facebook.com/",
+    "whatsapp": "34611934582"
+  }
+}
