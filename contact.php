@@ -2,6 +2,24 @@
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
 
+function formLog(array $entry): void {
+    $dir = __DIR__ . '/admin/form-logs/';
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0755, true);
+    }
+    if (!is_dir($dir) || !is_writable($dir)) {
+        return;
+    }
+    $entry['date'] = date('c');
+    $entry['ip'] = $_SERVER['REMOTE_ADDR'] ?? '';
+    $entry['user_agent'] = $_SERVER['HTTP_USER_AGENT'] ?? '';
+    @file_put_contents(
+        $dir . 'formularios-' . date('Y-m') . '.jsonl',
+        json_encode($entry, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . PHP_EOL,
+        FILE_APPEND | LOCK_EX
+    );
+}
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     echo json_encode(['ok' => false, 'msg' => 'Método no permitido.']);
@@ -58,8 +76,30 @@ if (filter_var($contacto, FILTER_VALIDATE_EMAIL)) {
 }
 
 if (mail($destino, $asunto, $cuerpo, $cabeceras)) {
+    formLog([
+        'status' => 'mail_ok',
+        'tipo' => $tipo,
+        'destino' => $destino,
+        'asunto' => $asunto,
+        'nombre' => $nombre,
+        'contacto' => $contacto,
+        'interes' => $interes,
+        'mensaje' => $mensaje,
+        'php_error' => error_get_last(),
+    ]);
     echo json_encode(['ok' => true, 'msg' => $esColaborador ? 'Solicitud enviada. Te contactaremos pronto.' : '¡Mensaje enviado! Te contactaremos pronto.']);
 } else {
+    formLog([
+        'status' => 'mail_error',
+        'tipo' => $tipo,
+        'destino' => $destino,
+        'asunto' => $asunto,
+        'nombre' => $nombre,
+        'contacto' => $contacto,
+        'interes' => $interes,
+        'mensaje' => $mensaje,
+        'php_error' => error_get_last(),
+    ]);
     http_response_code(500);
     echo json_encode(['ok' => false, 'msg' => 'Error al enviar. Por favor, escríbenos directamente al email o teléfono.']);
 }

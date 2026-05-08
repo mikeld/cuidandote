@@ -4,7 +4,7 @@ session_start();
 
 // ── Autenticación ─────────────────────────────────────────────────
 $error = '';
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['password'])) {
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['password'])) {
     if ($_POST['password'] === ADMIN_PASSWORD) {
         $_SESSION['admin'] = true;
         header('Location: index.php');
@@ -149,6 +149,24 @@ function youtubeId(string $value): string {
     }
     return '';
 }
+function readFormLogs(int $limit = 50): array {
+    $files = glob(FORM_LOG_DIR . 'formularios-*.jsonl') ?: [];
+    rsort($files);
+    $entries = [];
+    foreach ($files as $file) {
+        $lines = file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
+        for ($i = count($lines) - 1; $i >= 0; $i--) {
+            $entry = json_decode($lines[$i], true);
+            if (is_array($entry)) {
+                $entries[] = $entry;
+            }
+            if (count($entries) >= $limit) {
+                return $entries;
+            }
+        }
+    }
+    return $entries;
+}
 function flash(string $msg, string $type = 'success'): string {
     return "<div class='alert alert-{$type} alert-dismissible fade show' role='alert'>
               {$msg}
@@ -159,7 +177,7 @@ function flash(string $msg, string $type = 'success'): string {
 $mensaje = '';
 
 // ── Acciones POST (solo si logueado) ─────────────────────────────
-if ($loggedIn && $_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($loggedIn && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $content = readContent();
     $accion  = $_POST['accion'] ?? '';
 
@@ -303,6 +321,13 @@ if ($loggedIn && $_SERVER['REQUEST_METHOD'] === 'POST') {
             echo json_encode(['ok' => true]); exit;
         }
     }
+
+    if ($accion === 'limpiar_logs') {
+        foreach (glob(FORM_LOG_DIR . 'formularios-*.jsonl') ?: [] as $file) {
+            @unlink($file);
+        }
+        $mensaje = flash('Logs de formularios eliminados.');
+    }
     } catch (Throwable $e) {
         $mensaje = flash('No se pudo guardar: ' . htmlspecialchars($e->getMessage()), 'danger');
     }
@@ -412,6 +437,7 @@ $tab = $_GET['tab'] ?? 'galeria';
       'colaboradores' => ['🤝', 'Colaboradores', null],
       'contacto'   => ['📞', 'Contacto',    null],
       'textos'     => ['✏️', 'Textos inicio',null],
+      'logs'       => ['🧾', 'Logs formularios', null],
     ];
     foreach ($tabs as $key => [$icon, $label, $count]): ?>
       <a href="?tab=<?= $key ?>" class="nav-tab <?= $tab === $key ? 'active' : '' ?>">
@@ -661,6 +687,56 @@ $tab = $_GET['tab'] ?? 'galeria';
           </div>
           <button class="btn btn-teal">Guardar textos</button>
         </form>
+      </div>
+    </div>
+
+    <?php elseif ($tab === 'logs'): ?>
+    <!-- ── LOGS FORMULARIOS ─────────────────────────────────── -->
+    <div class="card mb-4">
+      <div class="card-header py-3">🧾 Logs de formularios</div>
+      <div class="card-body">
+        <p class="text-muted small">Últimos intentos de envío. Si aparece <strong>mail_ok</strong> pero no llega el correo, el servidor lo aceptó y el problema suele estar en entregabilidad del hosting/remitente.</p>
+        <form method="post" class="mb-3" onsubmit="return confirm('¿Eliminar los logs de formularios?')">
+          <input type="hidden" name="accion" value="limpiar_logs" />
+          <button class="btn btn-outline-danger btn-sm">Limpiar logs</button>
+        </form>
+        <?php $logs = readFormLogs(); ?>
+        <?php if (!$logs): ?>
+          <p class="text-muted mb-0">Todavía no hay registros.</p>
+        <?php else: ?>
+          <div class="d-flex flex-column gap-3">
+            <?php foreach ($logs as $log): ?>
+              <div class="border rounded p-3">
+                <div class="d-flex justify-content-between gap-2 flex-wrap">
+                  <strong class="<?= ($log['status'] ?? '') === 'mail_ok' ? 'text-success' : 'text-danger' ?>">
+                    <?= htmlspecialchars($log['status'] ?? 'sin_estado') ?>
+                  </strong>
+                  <span class="text-muted small"><?= htmlspecialchars($log['date'] ?? '') ?></span>
+                </div>
+                <dl class="row small mb-0 mt-2">
+                  <dt class="col-sm-3">Destino</dt>
+                  <dd class="col-sm-9"><?= htmlspecialchars($log['destino'] ?? '') ?></dd>
+                  <dt class="col-sm-3">Tipo</dt>
+                  <dd class="col-sm-9"><?= htmlspecialchars($log['tipo'] ?? '') ?></dd>
+                  <dt class="col-sm-3">Nombre</dt>
+                  <dd class="col-sm-9"><?= htmlspecialchars($log['nombre'] ?? '') ?></dd>
+                  <dt class="col-sm-3">Contacto</dt>
+                  <dd class="col-sm-9"><?= htmlspecialchars($log['contacto'] ?? '') ?></dd>
+                  <?php if (!empty($log['interes'])): ?>
+                    <dt class="col-sm-3">Interés</dt>
+                    <dd class="col-sm-9"><?= htmlspecialchars($log['interes']) ?></dd>
+                  <?php endif; ?>
+                  <dt class="col-sm-3">Mensaje</dt>
+                  <dd class="col-sm-9"><?= nl2br(htmlspecialchars($log['mensaje'] ?? '')) ?></dd>
+                  <?php if (!empty($log['php_error'])): ?>
+                    <dt class="col-sm-3">PHP</dt>
+                    <dd class="col-sm-9"><code><?= htmlspecialchars(json_encode($log['php_error'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?></code></dd>
+                  <?php endif; ?>
+                </dl>
+              </div>
+            <?php endforeach; ?>
+          </div>
+        <?php endif; ?>
       </div>
     </div>
 
