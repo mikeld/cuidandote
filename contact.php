@@ -54,8 +54,13 @@ $contacto = htmlspecialchars($contacto, ENT_QUOTES, 'UTF-8');
 $interes  = htmlspecialchars($interes,  ENT_QUOTES, 'UTF-8');
 $mensaje  = htmlspecialchars($mensaje,  ENT_QUOTES, 'UTF-8');
 
-$contentFile = __DIR__ . '/content.json';
-$content = is_file($contentFile) ? json_decode(file_get_contents($contentFile), true) : [];
+try {
+    require_once __DIR__ . '/admin/storage.php';
+    $content = readContent();
+} catch (Throwable $e) {
+    $contentFile = __DIR__ . '/content.json';
+    $content = is_file($contentFile) ? json_decode(file_get_contents($contentFile), true) : [];
+}
 $destino = filter_var($content['contacto']['email_formularios'] ?? '', FILTER_VALIDATE_EMAIL)
     ?: filter_var($content['contacto']['email'] ?? '', FILTER_VALIDATE_EMAIL)
     ?: 'cuidandote.serviciosintegrales@gmail.com';

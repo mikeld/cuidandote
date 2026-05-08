@@ -1,5 +1,6 @@
 <?php
 require_once 'config.php';
+require_once 'storage.php';
 session_start();
 
 // ── Autenticación ─────────────────────────────────────────────────
@@ -20,111 +21,6 @@ if (isset($_POST['logout'])) {
 $loggedIn = !empty($_SESSION['admin']);
 
 // ── Helpers ───────────────────────────────────────────────────────
-function readContent(): array {
-    if (!is_file(CONTENT_FILE)) {
-        return defaultContent();
-    }
-
-    $json = file_get_contents(CONTENT_FILE);
-    $data = json_decode($json, true);
-    if (!is_array($data)) {
-        return defaultContent();
-    }
-
-    return mergeContent(defaultContent(), $data);
-}
-function saveContent(array $data): void {
-    ensureStorageReady();
-
-    $json = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-    if ($json === false) {
-        throw new RuntimeException('No se pudo preparar el contenido para guardar.');
-    }
-
-    if (is_file(CONTENT_FILE)) {
-        $backup = BACKUP_DIR . 'content-' . date('Ymd-His') . '.json';
-        if (!copy(CONTENT_FILE, $backup)) {
-            throw new RuntimeException('No se pudo crear la copia de seguridad.');
-        }
-    }
-
-    $tmp = CONTENT_FILE . '.tmp';
-    if (file_put_contents($tmp, $json . PHP_EOL, LOCK_EX) === false) {
-        throw new RuntimeException('No se pudo escribir el archivo temporal.');
-    }
-    if (!rename($tmp, CONTENT_FILE)) {
-        @unlink($tmp);
-        throw new RuntimeException('No se pudo reemplazar el contenido anterior.');
-    }
-}
-function defaultContent(): array {
-    return [
-        'inicio' => [
-            'tema_menu' => 'claro',
-            'video_id' => '',
-            'mision_texto' => '',
-            'premio_titulo' => '',
-            'premio_texto' => '',
-        ],
-        'quienes_somos' => [
-            'galeria' => [],
-            'video_ids' => ['', ''],
-            'video_titulos' => ['Vídeo 1', 'Vídeo 2'],
-        ],
-        'servicios' => ['lista' => []],
-        'contacto' => [
-            'email' => '',
-            'email_formularios' => '',
-            'telefono' => '',
-            'zonas' => '',
-            'testimonios' => [],
-            'instagram' => '',
-            'facebook' => '',
-            'whatsapp' => '',
-        ],
-        'colaboradores' => [
-            'titulo' => '¿Quieres colaborar con nosotras?',
-            'texto' => 'Si compartes nuestros valores y quieres sumarte al proyecto, cuéntanos cómo te gustaría participar.',
-            'opciones' => ['Hacerme socio/a', 'Voluntariado', 'Aportar una colaboración', 'Recibir información'],
-        ],
-    ];
-}
-function mergeContent(array $defaults, array $data): array {
-    foreach ($data as $key => $value) {
-        if (
-            isset($defaults[$key]) &&
-            is_array($defaults[$key]) &&
-            is_array($value) &&
-            isAssoc($defaults[$key]) &&
-            isAssoc($value)
-        ) {
-            $defaults[$key] = mergeContent($defaults[$key], $value);
-        } else {
-            $defaults[$key] = $value;
-        }
-    }
-    return $defaults;
-}
-function isAssoc(array $array): bool {
-    if ($array === []) {
-        return false;
-    }
-    return array_keys($array) !== range(0, count($array) - 1);
-}
-function ensureStorageReady(): void {
-    if (!is_dir(BACKUP_DIR) && !mkdir(BACKUP_DIR, 0755, true)) {
-        throw new RuntimeException('No se pudo crear la carpeta de copias de seguridad.');
-    }
-    if (!is_writable(dirname(CONTENT_FILE))) {
-        throw new RuntimeException('La carpeta principal no tiene permisos de escritura.');
-    }
-    if (is_file(CONTENT_FILE) && !is_writable(CONTENT_FILE)) {
-        throw new RuntimeException('content.json no tiene permisos de escritura.');
-    }
-    if (!is_writable(BACKUP_DIR)) {
-        throw new RuntimeException('La carpeta de copias de seguridad no tiene permisos de escritura.');
-    }
-}
 function youtubeId(string $value): string {
     $value = trim($value);
     if (preg_match('/^[a-zA-Z0-9_-]{6,}$/', $value)) {

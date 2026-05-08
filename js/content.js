@@ -1,8 +1,9 @@
-// Carga content.json e inyecta contenido dinámico según la página
+// Carga contenido dinámico e inyecta datos según la página
 (async () => {
   let data;
   try {
-    const res = await fetch('content.json');
+    let res = await fetch('content.php', { cache: 'no-store' });
+    if (!res.ok) res = await fetch('content.json', { cache: 'no-store' });
     if (!res.ok) return;
     data = await res.json();
   } catch { return; }
