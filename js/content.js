@@ -2,7 +2,7 @@
 (async () => {
   let data;
   try {
-    const res = await fetch('/content.json');
+    const res = await fetch('content.json');
     if (!res.ok) return;
     data = await res.json();
   } catch { return; }
@@ -66,6 +66,9 @@
   // ── QUIÉNES SOMOS ─────────────────────────────────────────────────
   if (page === 'quienes') {
     const d = data.quienes_somos;
+    const contacto = data.contacto || {};
+    set('colaborar-email', `<a href="mailto:${contacto.email}">${contacto.email}</a>`);
+    set('colaborar-tel', `<a href="tel:+${contacto.whatsapp}">${contacto.telefono}</a>`);
 
     // Galería
     const galEl = document.getElementById('galeria-grid');

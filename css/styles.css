@@ -60,15 +60,6 @@ a { color: inherit; text-decoration: none; }
   height: 52px;
   width: auto;
 }
-.nav__brand-text {
-  display: none;
-  font-size: 1rem;
-  font-weight: 900;
-  line-height: 1;
-  color: var(--teal);
-  letter-spacing: 0;
-}
-.nav__brand-text span { color: var(--pink); }
 .nav__links {
   display: flex;
   gap: 2rem;
@@ -132,16 +123,21 @@ body.tema-menu-azul .nav__inner {
   position: relative;
   height: 78px;
 }
-body.tema-menu-azul .nav__logo img {
-  height: 46px;
-}
-body.tema-menu-azul .nav__brand-text {
-  display: block;
+body.tema-menu-azul .nav__inner::after {
+  content: 'CUIDANDO-T';
   position: absolute;
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
   color: var(--white);
+  font-size: 1rem;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0;
+  pointer-events: none;
+}
+body.tema-menu-azul .nav__logo img {
+  height: 46px;
 }
 body.tema-menu-azul .nav__links a {
   color: rgba(255,255,255,0.92);
@@ -187,8 +183,19 @@ body.tema-menu-azul .nav__hamburger span {
   width: 58px;
   height: 58px;
   margin: 0 auto;
+  cursor: pointer;
+  animation: flecha-rebote 1.8s ease-in-out infinite;
+  border-radius: 50%;
+}
+.hero__flecha:focus-visible {
+  outline: 3px solid var(--pink);
+  outline-offset: 5px;
 }
 .hero__flecha img { width: 100%; }
+@keyframes flecha-rebote {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(9px); }
+}
 
 /* ─── Hero Inicio ────────────────────────────────────────────────── */
 .hero-inicio {
@@ -689,14 +696,23 @@ body.tema-menu-azul .nav__hamburger span {
 /* ─── Contacto info ──────────────────────────────────────────────── */
 .seccion-contacto-info {
   background: var(--white);
-  padding: 3.5rem 1.5rem 1rem;
+  padding: 3.5rem 1.5rem 1.2rem;
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 .contacto-info__email,
 .contacto-info__tel {
+  width: 100%;
+  max-width: 760px;
+  margin-left: auto;
+  margin-right: auto;
   font-size: clamp(1rem, 2.5vw, 1.3rem);
   font-weight: 900;
   color: var(--teal);
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 .contacto-info__email a,
 .contacto-info__tel a {
@@ -740,11 +756,17 @@ body.tema-menu-azul .nav__hamburger span {
 /* ─── Foto equipo full-width ─────────────────────────────────────── */
 .seccion-foto-equipo {
   background: var(--white);
+  padding: 0 1.5rem 3rem;
+  text-align: center;
 }
 .foto-equipo {
   width: 100%;
-  max-height: 520px;
-  object-fit: cover;
+  max-width: 1100px;
+  height: auto;
+  max-height: none;
+  object-fit: contain;
+  border-radius: var(--radius);
+  margin: 0 auto;
   display: block;
 }
 
@@ -1080,7 +1102,7 @@ body.tema-menu-azul .nav__hamburger span {
   .nav__inner { height: 64px; }
   .nav__logo img { height: 46px; }
   body.tema-menu-azul .nav__inner { height: 70px; }
-  body.tema-menu-azul .nav__brand-text {
+  body.tema-menu-azul .nav__inner::after {
     font-size: 0.92rem;
     left: 50%;
   }

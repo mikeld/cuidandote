@@ -25,6 +25,23 @@ if (nav) {
   }, { passive: true });
 }
 
+// ── Flecha del hero: baja al siguiente bloque ─────────────────────
+document.querySelectorAll('.hero__flecha').forEach(flecha => {
+  const goDown = () => {
+    const hero = flecha.closest('.hero');
+    const next = hero?.nextElementSibling;
+    if (!next) return;
+    next.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  flecha.addEventListener('click', goDown);
+  flecha.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    goDown();
+  });
+});
+
 // ── Scroll reveal ─────────────────────────────────────────────────
 const revealEls = document.querySelectorAll('.reveal');
 if (revealEls.length && 'IntersectionObserver' in window) {

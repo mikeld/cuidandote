@@ -10,7 +10,7 @@
   <meta property="og:type"        content="website" />
   <title>CUIDANDO-T · Quiénes Somos</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/styles.css?v=20260508-1" />
 </head>
 <body data-page="quienes">
 
@@ -20,7 +20,6 @@
       <a class="nav__logo" href="index.html" aria-label="CUIDANDO-T Inicio">
         <img src="assets/logo.png" alt="Logo CUIDANDO-T Servicios Integrales" />
       </a>
-      <a class="nav__brand-text" href="index.html" aria-label="CUIDANDO-T Inicio">CUIDANDO-<span>T</span></a>
       <button class="nav__hamburger" aria-label="Abrir menú">
         <span></span><span></span><span></span>
       </button>
@@ -43,7 +42,7 @@
       <span class="pink">Creemos firmemente que unas condiciones laborales justas son esenciales
       para garantizar un cuidado más humano y de calidad.</span>
     </p>
-    <div class="hero__flecha">
+    <div class="hero__flecha" role="button" tabindex="0" aria-label="Bajar al contenido">
       <img src="assets/flecha-abajo.png" alt="Ir al contenido" />
     </div>
   </section>
@@ -125,16 +124,16 @@
   <section class="seccion-colaborar reveal">
     <h3 class="colaborar__titulo">¿Quieres colaborar con nosotras?</h3>
     <p class="colaborar__texto">
-      Si compartes nuestros valores y quieres sumarte al proyecto, puedes contactarnos directamente:<br />
-      <a href="mailto:cuidandote.serviciosintegrales@gmail.com">cuidandote.serviciosintegrales@gmail.com</a>
+      Si compartes nuestros valores y quieres sumarte al proyecto, puedes escribirnos o llamarnos directamente. Estaremos encantadas de escucharte:<br />
+      <span id="colaborar-email"><a href="mailto:cuidandote.serviciosintegrales@gmail.com">cuidandote.serviciosintegrales@gmail.com</a></span>
       &nbsp;·&nbsp;
-      <a href="tel:+34611934582">611 93 45 82</a>
+      <span id="colaborar-tel"><a href="tel:+34611934582">611 93 45 82</a></span>
     </p>
   </section>
 
   <!-- ── Volver ─────────────────────────────────────────────── -->
   <div class="volver">
-    <a href="index.html">↑ Volver a inicio</a>
+    <a href="index.html">Volver a inicio</a>
   </div>
 
   <!-- ── Footer ─────────────────────────────────────────────── -->
@@ -181,7 +180,7 @@
     </div>
   </div>
 
-  <script src="js/main.js"></script>
-  <script src="js/content.js"></script>
+  <script src="js/main.js?v=20260508-1"></script>
+  <script src="js/content.js?v=20260508-1"></script>
 </body>
 </html>
