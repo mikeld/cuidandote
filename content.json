@@ -25,8 +25,19 @@
       "Cuidado y paseo de mascotas"
     ]
   },
+  "colaboradores": {
+    "titulo": "¿Quieres colaborar con nosotras?",
+    "texto": "Si compartes nuestros valores y quieres sumarte al proyecto, cuéntanos cómo te gustaría participar. Puedes hacerte socio/a, colaborar de forma puntual o participar como voluntaria/o.",
+    "opciones": [
+      "Hacerme socio/a",
+      "Voluntariado",
+      "Colaboración puntual",
+      "Recibir información"
+    ]
+  },
   "contacto": {
     "email": "cuidandote.serviciosintegrales@gmail.com",
+    "email_formularios": "",
     "telefono": "611 93 45 82",
     "zonas": "Operamos en Estella, Tierra Estella, Pamplona y Comarca de Pamplona.",
     "testimonios": [

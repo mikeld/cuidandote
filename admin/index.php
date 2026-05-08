@@ -21,11 +21,133 @@ $loggedIn = !empty($_SESSION['admin']);
 
 // ── Helpers ───────────────────────────────────────────────────────
 function readContent(): array {
+    if (!is_file(CONTENT_FILE)) {
+        return defaultContent();
+    }
+
     $json = file_get_contents(CONTENT_FILE);
-    return json_decode($json, true) ?? [];
+    $data = json_decode($json, true);
+    if (!is_array($data)) {
+        return defaultContent();
+    }
+
+    return mergeContent(defaultContent(), $data);
 }
 function saveContent(array $data): void {
-    file_put_contents(CONTENT_FILE, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+    ensureStorageReady();
+
+    $json = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    if ($json === false) {
+        throw new RuntimeException('No se pudo preparar el contenido para guardar.');
+    }
+
+    if (is_file(CONTENT_FILE)) {
+        $backup = BACKUP_DIR . 'content-' . date('Ymd-His') . '.json';
+        if (!copy(CONTENT_FILE, $backup)) {
+            throw new RuntimeException('No se pudo crear la copia de seguridad.');
+        }
+    }
+
+    $tmp = CONTENT_FILE . '.tmp';
+    if (file_put_contents($tmp, $json . PHP_EOL, LOCK_EX) === false) {
+        throw new RuntimeException('No se pudo escribir el archivo temporal.');
+    }
+    if (!rename($tmp, CONTENT_FILE)) {
+        @unlink($tmp);
+        throw new RuntimeException('No se pudo reemplazar el contenido anterior.');
+    }
+}
+function defaultContent(): array {
+    return [
+        'inicio' => [
+            'tema_menu' => 'claro',
+            'video_id' => '',
+            'mision_texto' => '',
+            'premio_titulo' => '',
+            'premio_texto' => '',
+        ],
+        'quienes_somos' => [
+            'galeria' => [],
+            'video_ids' => ['', ''],
+            'video_titulos' => ['Vídeo 1', 'Vídeo 2'],
+        ],
+        'servicios' => ['lista' => []],
+        'contacto' => [
+            'email' => '',
+            'email_formularios' => '',
+            'telefono' => '',
+            'zonas' => '',
+            'testimonios' => [],
+            'instagram' => '',
+            'facebook' => '',
+            'whatsapp' => '',
+        ],
+        'colaboradores' => [
+            'titulo' => '¿Quieres colaborar con nosotras?',
+            'texto' => 'Si compartes nuestros valores y quieres sumarte al proyecto, cuéntanos cómo te gustaría participar.',
+            'opciones' => ['Hacerme socio/a', 'Voluntariado', 'Aportar una colaboración', 'Recibir información'],
+        ],
+    ];
+}
+function mergeContent(array $defaults, array $data): array {
+    foreach ($data as $key => $value) {
+        if (
+            isset($defaults[$key]) &&
+            is_array($defaults[$key]) &&
+            is_array($value) &&
+            isAssoc($defaults[$key]) &&
+            isAssoc($value)
+        ) {
+            $defaults[$key] = mergeContent($defaults[$key], $value);
+        } else {
+            $defaults[$key] = $value;
+        }
+    }
+    return $defaults;
+}
+function isAssoc(array $array): bool {
+    if ($array === []) {
+        return false;
+    }
+    return array_keys($array) !== range(0, count($array) - 1);
+}
+function ensureStorageReady(): void {
+    if (!is_dir(BACKUP_DIR) && !mkdir(BACKUP_DIR, 0755, true)) {
+        throw new RuntimeException('No se pudo crear la carpeta de copias de seguridad.');
+    }
+    if (!is_writable(dirname(CONTENT_FILE))) {
+        throw new RuntimeException('La carpeta principal no tiene permisos de escritura.');
+    }
+    if (is_file(CONTENT_FILE) && !is_writable(CONTENT_FILE)) {
+        throw new RuntimeException('content.json no tiene permisos de escritura.');
+    }
+    if (!is_writable(BACKUP_DIR)) {
+        throw new RuntimeException('La carpeta de copias de seguridad no tiene permisos de escritura.');
+    }
+}
+function youtubeId(string $value): string {
+    $value = trim($value);
+    if (preg_match('/^[a-zA-Z0-9_-]{6,}$/', $value)) {
+        return $value;
+    }
+    $parts = parse_url($value);
+    if (!$parts) {
+        return '';
+    }
+    if (!empty($parts['query'])) {
+        parse_str($parts['query'], $query);
+        if (!empty($query['v']) && preg_match('/^[a-zA-Z0-9_-]{6,}$/', $query['v'])) {
+            return $query['v'];
+        }
+    }
+    if (!empty($parts['path'])) {
+        $segments = array_values(array_filter(explode('/', $parts['path'])));
+        $last = end($segments);
+        if ($last && preg_match('/^[a-zA-Z0-9_-]{6,}$/', $last)) {
+            return $last;
+        }
+    }
+    return '';
 }
 function flash(string $msg, string $type = 'success'): string {
     return "<div class='alert alert-{$type} alert-dismissible fade show' role='alert'>
@@ -41,9 +163,11 @@ if ($loggedIn && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $content = readContent();
     $accion  = $_POST['accion'] ?? '';
 
+    try {
     // Guardar datos de contacto
     if ($accion === 'guardar_contacto') {
         $content['contacto']['email']     = trim($_POST['email'] ?? '');
+        $content['contacto']['email_formularios'] = trim($_POST['email_formularios'] ?? '');
         $content['contacto']['telefono']  = trim($_POST['telefono'] ?? '');
         $content['contacto']['zonas']     = trim($_POST['zonas'] ?? '');
         $content['contacto']['instagram'] = trim($_POST['instagram'] ?? '');
@@ -67,12 +191,31 @@ if ($loggedIn && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Guardar vídeos (quiénes somos)
     if ($accion === 'guardar_videos') {
-        $ids = array_map('trim', $_POST['video_ids'] ?? []);
+        $ids = array_map(fn($id) => youtubeId((string)$id), $_POST['video_ids'] ?? []);
         $titulos = array_map('trim', $_POST['video_titulos'] ?? []);
-        $content['quienes_somos']['video_ids'] = array_values($ids);
-        $content['quienes_somos']['video_titulos'] = array_values($titulos);
+        $videos = [];
+        foreach ($ids as $i => $id) {
+            if (!$id && !($titulos[$i] ?? '')) continue;
+            $videos[] = [
+                'id' => $id,
+                'titulo' => $titulos[$i] ?: 'Vídeo ' . (count($videos) + 1),
+            ];
+        }
+        $content['quienes_somos']['video_ids'] = array_column($videos, 'id');
+        $content['quienes_somos']['video_titulos'] = array_column($videos, 'titulo');
         saveContent($content);
         $mensaje = flash('Vídeos guardados.');
+    }
+
+    // Guardar sección colaboradores
+    if ($accion === 'guardar_colaboradores') {
+        $raw = trim($_POST['opciones'] ?? '');
+        $opciones = array_values(array_filter(array_map('trim', explode("\n", $raw))));
+        $content['colaboradores']['titulo'] = trim($_POST['titulo'] ?? '');
+        $content['colaboradores']['texto'] = trim($_POST['texto'] ?? '');
+        $content['colaboradores']['opciones'] = $opciones;
+        saveContent($content);
+        $mensaje = flash('Contenido de colaboradores guardado.');
     }
 
     // Guardar lista de servicios
@@ -159,6 +302,9 @@ if ($loggedIn && $_SERVER['REQUEST_METHOD'] === 'POST') {
             saveContent($content);
             echo json_encode(['ok' => true]); exit;
         }
+    }
+    } catch (Throwable $e) {
+        $mensaje = flash('No se pudo guardar: ' . htmlspecialchars($e->getMessage()), 'danger');
     }
 }
 
@@ -263,6 +409,7 @@ $tab = $_GET['tab'] ?? 'galeria';
       'videos'     => ['▶️', 'Vídeos',     null],
       'testimonios'=> ['💬', 'Testimonios', count($content['contacto']['testimonios'] ?? [])],
       'servicios'  => ['📋', 'Servicios',   null],
+      'colaboradores' => ['🤝', 'Colaboradores', null],
       'contacto'   => ['📞', 'Contacto',    null],
       'textos'     => ['✏️', 'Textos inicio',null],
     ];
@@ -321,9 +468,11 @@ $tab = $_GET['tab'] ?? 'galeria';
           <?php
             $videoIds = $content['quienes_somos']['video_ids'] ?? ['', ''];
             $videoTitulos = $content['quienes_somos']['video_titulos'] ?? [];
+            if (!count($videoIds)) $videoIds = [''];
           ?>
+          <div id="videos-admin-list">
           <?php foreach ($videoIds as $i => $vid): ?>
-            <div class="border rounded p-3 mb-3">
+            <div class="border rounded p-3 mb-3 video-admin-item">
               <label class="form-label fw-semibold">Título visible</label>
               <input type="text" name="video_titulos[]" class="form-control mb-2"
                      value="<?= htmlspecialchars($videoTitulos[$i] ?? ('Vídeo ' . ($i + 1))) ?>"
@@ -338,8 +487,11 @@ $tab = $_GET['tab'] ?? 'galeria';
                           frameborder="0" allowfullscreen></iframe>
                 </div>
               <?php endif; ?>
+              <button type="button" class="btn btn-outline-danger btn-sm mt-2 remove-video">Eliminar este vídeo</button>
             </div>
           <?php endforeach; ?>
+          </div>
+          <button type="button" id="add-video" class="btn btn-outline-secondary me-2">Añadir vídeo</button>
           <button class="btn btn-teal">Guardar vídeos</button>
         </form>
       </div>
@@ -395,6 +547,33 @@ $tab = $_GET['tab'] ?? 'galeria';
       </div>
     </div>
 
+    <?php elseif ($tab === 'colaboradores'): ?>
+    <!-- ── COLABORADORES ───────────────────────────────────── -->
+    <div class="card mb-4">
+      <div class="card-header py-3">🤝 Colaboradores</div>
+      <div class="card-body">
+        <p class="text-muted small">Texto y opciones que aparecen en el formulario de “Quiénes Somos”. Las solicitudes llegan por email.</p>
+        <form method="post">
+          <input type="hidden" name="accion" value="guardar_colaboradores" />
+          <?php $col = $content['colaboradores']; ?>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Título</label>
+            <input type="text" name="titulo" class="form-control" value="<?= htmlspecialchars($col['titulo'] ?? '') ?>" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Texto introductorio</label>
+            <textarea name="texto" class="form-control" rows="4" required><?= htmlspecialchars($col['texto'] ?? '') ?></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Opciones del formulario</label>
+            <textarea name="opciones" class="form-control font-monospace" rows="6"><?= htmlspecialchars(implode("\n", $col['opciones'] ?? [])) ?></textarea>
+            <small class="text-muted">Una opción por línea.</small>
+          </div>
+          <button class="btn btn-teal">Guardar colaboradores</button>
+        </form>
+      </div>
+    </div>
+
     <?php elseif ($tab === 'contacto'): ?>
     <!-- ── CONTACTO ─────────────────────────────────────────── -->
     <div class="card mb-4">
@@ -404,8 +583,13 @@ $tab = $_GET['tab'] ?? 'galeria';
           <input type="hidden" name="accion" value="guardar_contacto" />
           <?php $c = $content['contacto']; ?>
           <div class="mb-3">
-            <label class="form-label fw-semibold">Email</label>
+            <label class="form-label fw-semibold">Email visible en la web</label>
             <input type="email" name="email" class="form-control" value="<?= htmlspecialchars($c['email']) ?>" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Email receptor de formularios</label>
+            <input type="email" name="email_formularios" class="form-control" value="<?= htmlspecialchars($c['email_formularios'] ?? '') ?>" placeholder="Dejar vacío para usar el email visible" />
+            <small class="text-muted">Úsalo para pruebas, por ejemplo mikeldiaz0@gmail.com. No se muestra en la web.</small>
           </div>
           <div class="mb-3">
             <label class="form-label fw-semibold">Teléfono (visible)</label>
@@ -486,5 +670,28 @@ $tab = $_GET['tab'] ?? 'galeria';
 <?php endif; ?>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.getElementById('add-video')?.addEventListener('click', () => {
+  const list = document.getElementById('videos-admin-list');
+  const item = document.createElement('div');
+  item.className = 'border rounded p-3 mb-3 video-admin-item';
+  item.innerHTML = `
+    <label class="form-label fw-semibold">Título visible</label>
+    <input type="text" name="video_titulos[]" class="form-control mb-2" placeholder="p.ej. Charla y presentación" />
+    <label class="form-label fw-semibold">ID o URL de YouTube</label>
+    <input type="text" name="video_ids[]" class="form-control font-monospace" placeholder="https://www.youtube.com/watch?v=..." />
+    <button type="button" class="btn btn-outline-danger btn-sm mt-2 remove-video">Eliminar este vídeo</button>`;
+  list.appendChild(item);
+});
+document.addEventListener('click', event => {
+  if (!event.target.classList.contains('remove-video')) return;
+  const items = document.querySelectorAll('.video-admin-item');
+  if (items.length <= 1) {
+    event.target.closest('.video-admin-item').querySelectorAll('input').forEach(input => input.value = '');
+    return;
+  }
+  event.target.closest('.video-admin-item').remove();
+});
+</script>
 </body>
 </html>

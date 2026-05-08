@@ -772,27 +772,94 @@ body.tema-menu-azul .nav__hamburger span {
 
 /* ─── CTA colaborar (quiénes somos) ─────────────────────────────── */
 .seccion-colaborar {
-  background: var(--white);
-  padding: 3rem 1.5rem;
-  text-align: center;
+  background: #f7fbfc;
+  padding: 3.8rem 1.5rem;
+}
+.colaborar-wrap {
+  max-width: 980px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(320px, 1.1fr);
+  gap: 2rem;
+  align-items: start;
+}
+.colaborar-copy {
+  padding-top: 0.35rem;
 }
 .colaborar__titulo {
-  font-size: 1.15rem;
+  font-size: clamp(1.35rem, 3vw, 2rem);
   font-weight: 900;
   color: var(--teal);
-  margin-bottom: 0.8rem;
+  margin-bottom: 1rem;
+  line-height: 1.15;
 }
 .colaborar__texto {
-  font-size: 1rem;
+  font-size: 1.02rem;
   font-weight: 600;
   color: var(--text-mid);
   line-height: 1.7;
+  max-width: 430px;
+}
+.colaborar-contacto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 1.35rem;
+  color: var(--teal);
+  font-weight: 900;
+  overflow-wrap: anywhere;
 }
 .colaborar__texto a {
   color: var(--teal);
   font-weight: 800;
 }
+.colaborar-contacto a,
+.colaborar__texto a {
+  color: var(--teal);
+}
+.colaborar-contacto a:hover,
 .colaborar__texto a:hover { color: var(--pink); }
+.colaborar-form {
+  padding: 1.35rem;
+  border-left: 5px solid var(--pink);
+  background: var(--white);
+  box-shadow: 0 16px 34px rgba(43, 104, 119, 0.11);
+}
+.form-group select {
+  padding: 0.75rem 1rem;
+  border: 2px solid #d0c8bf;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 1rem;
+  color: var(--text);
+  background: var(--white);
+  transition: border-color 0.2s;
+  outline: none;
+}
+.form-group select:focus { border-color: var(--teal); }
+.form-check {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  gap: 0.55rem;
+  align-items: start;
+  color: var(--text-mid);
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.form-check input {
+  width: 18px;
+  height: 18px;
+  margin-top: 0.08rem;
+  accent-color: var(--teal);
+}
+.field-web {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
 
 /* ─── Volver a inicio ────────────────────────────────────────────── */
 .volver {
@@ -1092,6 +1159,8 @@ body.tema-menu-azul .nav__hamburger span {
   }
   .videos-grid { grid-template-columns: 1fr; max-width: 680px; }
   .lista-servicios { grid-template-columns: 1fr; max-width: 620px; }
+  .colaborar-wrap { grid-template-columns: 1fr; max-width: 620px; }
+  .colaborar__texto { max-width: none; }
   .seccion-premio__inner { grid-template-columns: 1fr; }
   .seccion-img-split { grid-template-columns: 1fr; }
   .seccion-img-split img { height: 260px; }

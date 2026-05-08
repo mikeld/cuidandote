@@ -70,6 +70,17 @@
     set('colaborar-email', `<a href="mailto:${contacto.email}">${contacto.email}</a>`);
     set('colaborar-tel', `<a href="tel:+${contacto.whatsapp}">${contacto.telefono}</a>`);
 
+    const colaboradores = data.colaboradores || {};
+    set('colaborar-titulo', escapeHtml(colaboradores.titulo || '¿Quieres colaborar con nosotras?'));
+    set('colaborar-texto', escapeHtml(colaboradores.texto || 'Si compartes nuestros valores y quieres sumarte al proyecto, cuéntanos cómo te gustaría participar.'));
+    const interesEl = document.getElementById('c-interes');
+    if (interesEl && colaboradores.opciones?.length) {
+      interesEl.innerHTML = '<option value="">Selecciona una opción</option>' +
+        colaboradores.opciones
+          .map(opcion => `<option>${escapeHtml(opcion)}</option>`)
+          .join('');
+    }
+
     // Galería
     const galEl = document.getElementById('galeria-grid');
     if (galEl && d.galeria?.length) {

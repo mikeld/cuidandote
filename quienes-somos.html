@@ -122,13 +122,50 @@
 
   <!-- ── CTA Colaborar ──────────────────────────────────────── -->
   <section class="seccion-colaborar reveal">
-    <h3 class="colaborar__titulo">¿Quieres colaborar con nosotras?</h3>
-    <p class="colaborar__texto">
-      Si compartes nuestros valores y quieres sumarte al proyecto, puedes escribirnos o llamarnos directamente. Estaremos encantadas de escucharte:<br />
-      <span id="colaborar-email"><a href="mailto:cuidandote.serviciosintegrales@gmail.com">cuidandote.serviciosintegrales@gmail.com</a></span>
-      &nbsp;·&nbsp;
-      <span id="colaborar-tel"><a href="tel:+34611934582">611 93 45 82</a></span>
-    </p>
+    <div class="colaborar-wrap">
+      <div class="colaborar-copy">
+        <h3 id="colaborar-titulo" class="colaborar__titulo">¿Quieres colaborar con nosotras?</h3>
+        <p id="colaborar-texto" class="colaborar__texto">
+          Si compartes nuestros valores y quieres sumarte al proyecto, cuéntanos cómo te gustaría participar.
+        </p>
+        <div class="colaborar-contacto">
+          <span id="colaborar-email"><a href="mailto:cuidandote.serviciosintegrales@gmail.com">cuidandote.serviciosintegrales@gmail.com</a></span>
+          <span id="colaborar-tel"><a href="tel:+34611934582">611 93 45 82</a></span>
+        </div>
+      </div>
+      <form id="form-colaborar" class="formulario colaborar-form" novalidate>
+        <input type="hidden" name="tipo" value="colaborador" />
+        <div class="form-group">
+          <label for="c-nombre">Nombre *</label>
+          <input type="text" id="c-nombre" name="nombre" required placeholder="Tu nombre" />
+        </div>
+        <div class="form-group">
+          <label for="c-contacto">Email o teléfono *</label>
+          <input type="text" id="c-contacto" name="contacto" required placeholder="Para responderte" />
+        </div>
+        <div class="form-group">
+          <label for="c-interes">Me interesa *</label>
+          <select id="c-interes" name="interes" required>
+            <option value="">Selecciona una opción</option>
+            <option>Hacerme socio/a</option>
+            <option>Voluntariado</option>
+            <option>Colaboración puntual</option>
+            <option>Recibir información</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="c-mensaje">Mensaje</label>
+          <textarea id="c-mensaje" name="mensaje" rows="4" placeholder="Cuéntanos un poco más"></textarea>
+        </div>
+        <div class="form-check">
+          <input type="checkbox" id="c-privacidad" name="privacidad" value="1" required />
+          <label for="c-privacidad">Acepto que CUIDANDO-T use estos datos para responder a mi solicitud.</label>
+        </div>
+        <input type="text" name="web" class="field-web" tabindex="-1" autocomplete="off" />
+        <button type="submit" class="formulario__btn">Enviar solicitud</button>
+        <p class="form-feedback" aria-live="polite"></p>
+      </form>
+    </div>
   </section>
 
   <!-- ── Volver ─────────────────────────────────────────────── -->

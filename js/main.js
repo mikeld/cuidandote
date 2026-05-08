@@ -89,14 +89,18 @@ if (banner && !savedCookieChoice) {
   });
 }
 
-// ── Formulario de contacto (AJAX) ─────────────────────────────────
-const form = document.getElementById('form-contacto');
-if (form) {
-  const feedback = document.getElementById('form-feedback');
+// ── Formularios de contacto (AJAX) ────────────────────────────────
+document.querySelectorAll('#form-contacto, #form-colaborar').forEach(form => {
+  const feedback = form.querySelector('.form-feedback') || document.getElementById('form-feedback');
   const btn      = form.querySelector('button[type="submit"]');
+  const initialBtnText = btn?.textContent || 'Enviar';
 
   form.addEventListener('submit', async e => {
     e.preventDefault();
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
     btn.disabled   = true;
     btn.textContent = 'Enviando…';
     feedback.textContent = '';
@@ -113,10 +117,10 @@ if (form) {
       feedback.classList.add('err');
     } finally {
       btn.disabled    = false;
-      btn.textContent = 'Enviar mensaje';
+      btn.textContent = initialBtnText;
     }
   });
-}
+});
 
 // ── Lightbox estático para galería (cuando no hay content.js) ──────
 // content.js lo inicializa dinámicamente cuando existe galería en JSON;
