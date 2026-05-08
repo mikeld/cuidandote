@@ -591,7 +591,7 @@ $tab = $_GET['tab'] ?? 'galeria';
     <div class="card mb-4">
       <div class="card-header py-3">🧾 Logs de formularios</div>
       <div class="card-body">
-        <p class="text-muted small">Últimos intentos de envío. Si aparece <strong>mail_ok</strong> pero no llega el correo, el servidor lo aceptó y el problema suele estar en entregabilidad del hosting/remitente.</p>
+        <p class="text-muted small">Últimos intentos de envío. <strong>smtp_ok</strong> indica envío autenticado por SMTP; <strong>mail_ok</strong> indica envío por PHP mail del hosting.</p>
         <form method="post" class="mb-3" onsubmit="return confirm('¿Eliminar los logs de formularios?')">
           <input type="hidden" name="accion" value="limpiar_logs" />
           <button class="btn btn-outline-danger btn-sm">Limpiar logs</button>
@@ -604,7 +604,8 @@ $tab = $_GET['tab'] ?? 'galeria';
             <?php foreach ($logs as $log): ?>
               <div class="border rounded p-3">
                 <div class="d-flex justify-content-between gap-2 flex-wrap">
-                  <strong class="<?= ($log['status'] ?? '') === 'mail_ok' ? 'text-success' : 'text-danger' ?>">
+                  <?php $okStatus = in_array($log['status'] ?? '', ['mail_ok', 'smtp_ok'], true); ?>
+                  <strong class="<?= $okStatus ? 'text-success' : 'text-danger' ?>">
                     <?= htmlspecialchars($log['status'] ?? 'sin_estado') ?>
                   </strong>
                   <span class="text-muted small"><?= htmlspecialchars($log['date'] ?? '') ?></span>
@@ -614,6 +615,10 @@ $tab = $_GET['tab'] ?? 'galeria';
                   <dd class="col-sm-9"><?= htmlspecialchars($log['destino'] ?? '') ?></dd>
                   <dt class="col-sm-3">Tipo</dt>
                   <dd class="col-sm-9"><?= htmlspecialchars($log['tipo'] ?? '') ?></dd>
+                  <?php if (!empty($log['transport'])): ?>
+                    <dt class="col-sm-3">Transporte</dt>
+                    <dd class="col-sm-9"><?= htmlspecialchars($log['transport']) ?></dd>
+                  <?php endif; ?>
                   <dt class="col-sm-3">Nombre</dt>
                   <dd class="col-sm-9"><?= htmlspecialchars($log['nombre'] ?? '') ?></dd>
                   <dt class="col-sm-3">Contacto</dt>
@@ -627,6 +632,10 @@ $tab = $_GET['tab'] ?? 'galeria';
                   <?php if (!empty($log['php_error'])): ?>
                     <dt class="col-sm-3">PHP</dt>
                     <dd class="col-sm-9"><code><?= htmlspecialchars(json_encode($log['php_error'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?></code></dd>
+                  <?php endif; ?>
+                  <?php if (!empty($log['transport_error'])): ?>
+                    <dt class="col-sm-3">Error envío</dt>
+                    <dd class="col-sm-9"><code><?= htmlspecialchars(is_string($log['transport_error']) ? $log['transport_error'] : json_encode($log['transport_error'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?></code></dd>
                   <?php endif; ?>
                 </dl>
               </div>

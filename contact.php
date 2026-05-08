@@ -2,6 +2,9 @@
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
 
+use PHPMailer\PHPMailer\Exception as MailException;
+use PHPMailer\PHPMailer\PHPMailer;
+
 function formLog(array $entry): void {
     $dir = __DIR__ . '/admin/form-logs/';
     if (!is_dir($dir)) {
@@ -18,6 +21,57 @@ function formLog(array $entry): void {
         json_encode($entry, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . PHP_EOL,
         FILE_APPEND | LOCK_EX
     );
+}
+
+function sendMessage(string $destino, string $asunto, string $cuerpo, string $replyTo = ''): array {
+    $smtpConfigFile = __DIR__ . '/admin/smtp-config.php';
+    $autoloadFile = __DIR__ . '/vendor/autoload.php';
+
+    if (is_file($smtpConfigFile) && is_file($autoloadFile)) {
+        $config = require $smtpConfigFile;
+        if (!empty($config['enabled'])) {
+            require_once $autoloadFile;
+
+            $mail = new PHPMailer(true);
+            try {
+                $mail->isSMTP();
+                $mail->Host = (string)($config['host'] ?? 'smtp.gmail.com');
+                $mail->SMTPAuth = true;
+                $mail->Username = (string)($config['username'] ?? '');
+                $mail->Password = (string)($config['password'] ?? '');
+                $mail->SMTPSecure = (string)($config['secure'] ?? PHPMailer::ENCRYPTION_STARTTLS);
+                $mail->Port = (int)($config['port'] ?? 587);
+                $mail->CharSet = 'UTF-8';
+
+                $fromEmail = (string)($config['from_email'] ?? $mail->Username);
+                $fromName = (string)($config['from_name'] ?? 'CUIDANDO-T');
+                $mail->setFrom($fromEmail, $fromName);
+                $mail->addAddress($destino);
+                if (filter_var($replyTo, FILTER_VALIDATE_EMAIL)) {
+                    $mail->addReplyTo($replyTo);
+                }
+                $mail->Subject = $asunto;
+                $mail->Body = $cuerpo;
+                $mail->AltBody = $cuerpo;
+
+                $mail->send();
+                return ['ok' => true, 'transport' => 'smtp', 'error' => null];
+            } catch (MailException $e) {
+                return ['ok' => false, 'transport' => 'smtp', 'error' => $mail->ErrorInfo ?: $e->getMessage()];
+            }
+        }
+    }
+
+    $cabeceras = "From: noreply@cuidandote.es\r\nContent-Type: text/plain; charset=UTF-8";
+    if (filter_var($replyTo, FILTER_VALIDATE_EMAIL)) {
+        $cabeceras .= "\r\nReply-To: {$replyTo}";
+    }
+
+    return [
+        'ok' => mail($destino, $asunto, $cuerpo, $cabeceras),
+        'transport' => 'mail',
+        'error' => error_get_last(),
+    ];
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -75,14 +129,11 @@ $cuerpo .= "Nombre: {$nombre}\n";
 $cuerpo .= "Contacto (email/teléfono): {$contacto}\n\n";
 $cuerpo .= $esColaborador ? "Interés: {$interes}\n\n" : '';
 $cuerpo .= "Mensaje:\n{$mensaje}\n";
-$cabeceras = "From: noreply@cuidandote.es\r\nContent-Type: text/plain; charset=UTF-8";
-if (filter_var($contacto, FILTER_VALIDATE_EMAIL)) {
-    $cabeceras .= "\r\nReply-To: {$contacto}";
-}
+$sendResult = sendMessage($destino, $asunto, $cuerpo, $contacto);
 
-if (mail($destino, $asunto, $cuerpo, $cabeceras)) {
+if ($sendResult['ok']) {
     formLog([
-        'status' => 'mail_ok',
+        'status' => $sendResult['transport'] . '_ok',
         'tipo' => $tipo,
         'destino' => $destino,
         'asunto' => $asunto,
@@ -90,12 +141,14 @@ if (mail($destino, $asunto, $cuerpo, $cabeceras)) {
         'contacto' => $contacto,
         'interes' => $interes,
         'mensaje' => $mensaje,
+        'transport' => $sendResult['transport'],
+        'transport_error' => $sendResult['error'],
         'php_error' => error_get_last(),
     ]);
     echo json_encode(['ok' => true, 'msg' => $esColaborador ? 'Solicitud enviada. Te contactaremos pronto.' : '¡Mensaje enviado! Te contactaremos pronto.']);
 } else {
     formLog([
-        'status' => 'mail_error',
+        'status' => $sendResult['transport'] . '_error',
         'tipo' => $tipo,
         'destino' => $destino,
         'asunto' => $asunto,
@@ -103,6 +156,8 @@ if (mail($destino, $asunto, $cuerpo, $cabeceras)) {
         'contacto' => $contacto,
         'interes' => $interes,
         'mensaje' => $mensaje,
+        'transport' => $sendResult['transport'],
+        'transport_error' => $sendResult['error'],
         'php_error' => error_get_last(),
     ]);
     http_response_code(500);

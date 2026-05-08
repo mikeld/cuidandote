@@ -3,3 +3,4 @@ admin/form-logs/*.jsonl
 admin/data/*.sqlite
 admin/data/*.sqlite-shm
 admin/data/*.sqlite-wal
+admin/smtp-config.php
