@@ -125,6 +125,33 @@ function ensureStorageReady(): void {
             throw new RuntimeException('La carpeta ' . basename($dir) . ' no tiene permisos de escritura.');
         }
     }
+
+    migrateLegacyStorage();
+}
+
+function migrateLegacyStorage(): void {
+    if (DATA_DIR === LEGACY_DATA_DIR) {
+        return;
+    }
+
+    $legacyDb = LEGACY_DATA_DIR . 'content.sqlite';
+    if (!is_file(DB_FILE) && is_file($legacyDb)) {
+        @copy($legacyDb, DB_FILE);
+    }
+
+    foreach (glob(LEGACY_BACKUP_DIR . 'content-*.json') ?: [] as $backup) {
+        $target = BACKUP_DIR . basename($backup);
+        if (!is_file($target)) {
+            @copy($backup, $target);
+        }
+    }
+
+    foreach (glob(LEGACY_FORM_LOG_DIR . '*.jsonl') ?: [] as $log) {
+        $target = FORM_LOG_DIR . basename($log);
+        if (!is_file($target)) {
+            @copy($log, $target);
+        }
+    }
 }
 
 function exportContentJson(array $data): void {

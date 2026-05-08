@@ -1,0 +1,7 @@
+content.json
+admin/data/
+admin/backups/
+admin/form-logs/
+admin/smtp-config.php
+.git/
+.DS_Store
