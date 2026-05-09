@@ -83,6 +83,44 @@ function saveContent(array $data, bool $keepRevision = true): void {
     exportContentJson($data);
 }
 
+function listContentRevisions(int $limit = 20): array {
+    $pdo = contentDb();
+    $stmt = $pdo->prepare('SELECT id, content, created_at FROM revisions ORDER BY id DESC LIMIT :limit');
+    $stmt->bindValue(':limit', max(1, $limit), PDO::PARAM_INT);
+    $stmt->execute();
+
+    $revisions = [];
+    foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+        $content = json_decode((string) $row['content'], true);
+        $revisions[] = [
+            'id' => (int) $row['id'],
+            'created_at' => (string) $row['created_at'],
+            'galeria_count' => is_array($content) ? count($content['quienes_somos']['galeria'] ?? []) : 0,
+            'testimonios_count' => is_array($content) ? count($content['contacto']['testimonios'] ?? []) : 0,
+            'servicios_count' => is_array($content) ? count($content['servicios']['lista'] ?? []) : 0,
+        ];
+    }
+    return $revisions;
+}
+
+function restoreContentRevision(int $id): void {
+    $pdo = contentDb();
+    $stmt = $pdo->prepare('SELECT content FROM revisions WHERE id = :id');
+    $stmt->execute([':id' => $id]);
+    $json = $stmt->fetchColumn();
+
+    if (!is_string($json) || $json === '') {
+        throw new RuntimeException('No se encontró la copia seleccionada.');
+    }
+
+    $content = json_decode($json, true);
+    if (!is_array($content)) {
+        throw new RuntimeException('La copia seleccionada no es válida.');
+    }
+
+    saveContent($content, true);
+}
+
 function contentDb(): PDO {
     ensureStorageReady();
 

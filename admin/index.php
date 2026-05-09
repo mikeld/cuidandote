@@ -69,8 +69,34 @@ function flash(string $msg, string $type = 'success'): string {
               <button type='button' class='btn-close' data-bs-dismiss='alert'></button>
             </div>";
 }
+function rememberFlash(string $msg, string $type = 'success'): void {
+    $_SESSION['flash'] = ['msg' => $msg, 'type' => $type];
+}
+function redirectTab(string $tab): void {
+    header('Location: index.php?tab=' . rawurlencode($tab));
+    exit;
+}
+function previewUrl(string $tab): string {
+    $urls = [
+        'galeria' => '../quienes-somos.html',
+        'videos' => '../quienes-somos.html',
+        'colaboradores' => '../quienes-somos.html',
+        'servicios' => '../servicios.html',
+        'contacto' => '../contacto.html',
+        'testimonios' => '../contacto.html',
+        'textos' => '../index.html',
+    ];
+    return $urls[$tab] ?? '../index.html';
+}
 
 $mensaje = '';
+if (!empty($_SESSION['flash']) && is_array($_SESSION['flash'])) {
+    $mensaje = flash(
+        htmlspecialchars((string) ($_SESSION['flash']['msg'] ?? '')),
+        (string) ($_SESSION['flash']['type'] ?? 'success')
+    );
+    unset($_SESSION['flash']);
+}
 
 // ── Acciones POST (solo si logueado) ─────────────────────────────
 if ($loggedIn && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
@@ -88,7 +114,8 @@ if ($loggedIn && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $content['contacto']['facebook']  = trim($_POST['facebook'] ?? '');
         $content['contacto']['whatsapp']  = trim($_POST['whatsapp'] ?? '');
         saveContent($content);
-        $mensaje = flash('Datos de contacto guardados.');
+        rememberFlash('Datos de contacto guardados.');
+        redirectTab('contacto');
     }
 
     // Guardar textos de inicio
@@ -100,7 +127,8 @@ if ($loggedIn && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $content['inicio']['premio_texto']  = trim($_POST['premio_texto'] ?? '');
         $content['inicio']['video_id']      = trim($_POST['video_id'] ?? '');
         saveContent($content);
-        $mensaje = flash('Textos de inicio guardados.');
+        rememberFlash('Textos de inicio guardados.');
+        redirectTab('textos');
     }
 
     // Guardar vídeos (quiénes somos)
@@ -118,7 +146,8 @@ if ($loggedIn && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $content['quienes_somos']['video_ids'] = array_column($videos, 'id');
         $content['quienes_somos']['video_titulos'] = array_column($videos, 'titulo');
         saveContent($content);
-        $mensaje = flash('Vídeos guardados.');
+        rememberFlash('Vídeos guardados.');
+        redirectTab('videos');
     }
 
     // Guardar sección colaboradores
@@ -129,7 +158,8 @@ if ($loggedIn && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $content['colaboradores']['texto'] = trim($_POST['texto'] ?? '');
         $content['colaboradores']['opciones'] = $opciones;
         saveContent($content);
-        $mensaje = flash('Contenido de colaboradores guardado.');
+        rememberFlash('Contenido de colaboradores guardado.');
+        redirectTab('colaboradores');
     }
 
     // Guardar lista de servicios
@@ -138,7 +168,8 @@ if ($loggedIn && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $lista = array_filter(array_map('trim', explode("\n", $raw)));
         $content['servicios']['lista'] = array_values($lista);
         saveContent($content);
-        $mensaje = flash('Lista de servicios guardada.');
+        rememberFlash('Lista de servicios guardada.');
+        redirectTab('servicios');
     }
 
     // Añadir testimonio
@@ -148,8 +179,9 @@ if ($loggedIn && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if ($texto && $autor) {
             $content['contacto']['testimonios'][] = compact('texto', 'autor');
             saveContent($content);
-            $mensaje = flash('Testimonio añadido.');
+            rememberFlash('Testimonio añadido.');
         }
+        redirectTab('testimonios');
     }
 
     // Editar testimonio
@@ -160,8 +192,9 @@ if ($loggedIn && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if (isset($content['contacto']['testimonios'][$i]) && $texto && $autor) {
             $content['contacto']['testimonios'][$i] = compact('texto', 'autor');
             saveContent($content);
-            $mensaje = flash('Testimonio actualizado.');
+            rememberFlash('Testimonio actualizado.');
         }
+        redirectTab('testimonios');
     }
 
     // Borrar testimonio
@@ -170,8 +203,9 @@ if ($loggedIn && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if (isset($content['contacto']['testimonios'][$i])) {
             array_splice($content['contacto']['testimonios'], $i, 1);
             saveContent($content);
-            $mensaje = flash('Testimonio eliminado.');
+            rememberFlash('Testimonio eliminado.');
         }
+        redirectTab('testimonios');
     }
 
     // Subir foto a galería
@@ -191,7 +225,8 @@ if ($loggedIn && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             }
         }
         saveContent($content);
-        $mensaje = flash("{$subidas} foto(s) subida(s) correctamente.");
+        rememberFlash("{$subidas} foto(s) subida(s) correctamente.");
+        redirectTab('galeria');
     }
 
     // Borrar foto de galería
@@ -203,16 +238,20 @@ if ($loggedIn && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 array_splice($content['quienes_somos']['galeria'], $idx, 1);
                 saveContent($content);
                 @unlink(GALERIA_DIR . $foto);
-                $mensaje = flash('Foto eliminada.');
+                rememberFlash('Foto eliminada.');
             }
         }
+        redirectTab('galeria');
     }
 
     // Reordenar galería (drag & drop → array de nombres)
     if ($accion === 'reorder_galeria') {
         $orden = json_decode($_POST['orden'] ?? '[]', true);
         if (is_array($orden)) {
-            $content['quienes_somos']['galeria'] = array_map('basename', $orden);
+            $actuales = $content['quienes_somos']['galeria'] ?? [];
+            $ordenLimpio = array_values(array_intersect(array_map('basename', $orden), $actuales));
+            $pendientes = array_values(array_diff($actuales, $ordenLimpio));
+            $content['quienes_somos']['galeria'] = array_merge($ordenLimpio, $pendientes);
             saveContent($content);
             echo json_encode(['ok' => true]); exit;
         }
@@ -222,7 +261,14 @@ if ($loggedIn && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         foreach (glob(FORM_LOG_DIR . 'formularios-*.jsonl') ?: [] as $file) {
             @unlink($file);
         }
-        $mensaje = flash('Logs de formularios eliminados.');
+        rememberFlash('Logs de formularios eliminados.');
+        redirectTab('logs');
+    }
+
+    if ($accion === 'restore_revision') {
+        restoreContentRevision((int) ($_POST['revision_id'] ?? 0));
+        rememberFlash('Copia de seguridad restaurada. La web pública ya usa ese contenido.');
+        redirectTab('backups');
     }
     } catch (Throwable $e) {
         $mensaje = flash('No se pudo guardar: ' . htmlspecialchars($e->getMessage()), 'danger');
@@ -278,8 +324,14 @@ $tab = $_GET['tab'] ?? 'galeria';
       width: 100px; height: 75px; object-fit: cover;
       border-radius: 6px; border: 2px solid #e0e0e0;
     }
-    .foto-item { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; margin: 4px; }
+    .foto-item {
+      display: inline-flex; flex-direction: column; align-items: center; gap: 4px; margin: 4px;
+      cursor: grab; padding: 0.35rem; border-radius: 8px; transition: background 0.15s, opacity 0.15s;
+    }
+    .foto-item.dragging { opacity: 0.45; background: #eef7f9; }
     .foto-item form { margin: 0; }
+    .toolbar-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: space-between; }
+    .order-status { min-height: 1.5rem; }
     .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #f4f6f8; }
     .login-card { width: 360px; border-radius: 16px; overflow: hidden; box-shadow: 0 8px 32px rgba(0,0,0,0.1); }
     .login-header { background: var(--teal); color: white; padding: 2rem; text-align: center; }
@@ -334,6 +386,7 @@ $tab = $_GET['tab'] ?? 'galeria';
       'contacto'   => ['📞', 'Contacto',    null],
       'textos'     => ['✏️', 'Textos inicio',null],
       'logs'       => ['🧾', 'Logs formularios', null],
+      'backups'    => ['↩️', 'Copias',      null],
     ];
     foreach ($tabs as $key => [$icon, $label, $count]): ?>
       <a href="?tab=<?= $key ?>" class="nav-tab <?= $tab === $key ? 'active' : '' ?>">
@@ -342,6 +395,8 @@ $tab = $_GET['tab'] ?? 'galeria';
       </a>
     <?php endforeach; ?>
     <div class="mt-4 px-3">
+      <a href="../index.html" class="btn btn-teal btn-sm w-100 mb-2">← Ver web</a>
+      <a href="<?= htmlspecialchars(previewUrl($tab)) ?>" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm w-100 mb-2">Previsualizar sección</a>
       <form method="post"><button name="logout" class="btn btn-outline-secondary btn-sm w-100">Cerrar sesión</button></form>
     </div>
   </nav>
@@ -355,10 +410,14 @@ $tab = $_GET['tab'] ?? 'galeria';
     <div class="card mb-4">
       <div class="card-header py-3">🖼️ Galería de fotos</div>
       <div class="card-body">
-        <p class="text-muted small mb-3">Fotos actuales — haz clic en ✕ para eliminar.</p>
+        <div class="toolbar-actions mb-3">
+          <p class="text-muted small mb-0">Fotos actuales — arrastra para ordenar o haz clic en ✕ para eliminar.</p>
+          <button type="button" id="save-gallery-order" class="btn btn-outline-secondary btn-sm">Guardar orden</button>
+        </div>
+        <div id="gallery-order-status" class="order-status small text-muted"></div>
         <div id="galeria-actual">
           <?php foreach ($content['quienes_somos']['galeria'] ?? [] as $foto): ?>
-            <div class="foto-item">
+            <div class="foto-item" draggable="true" data-foto="<?= htmlspecialchars($foto) ?>">
               <img class="foto-thumb" src="<?= GALERIA_URL . htmlspecialchars($foto) ?>" alt="<?= htmlspecialchars($foto) ?>" />
               <form method="post" onsubmit="return confirm('¿Eliminar esta foto?')">
                 <input type="hidden" name="accion" value="del_galeria" />
@@ -645,6 +704,50 @@ $tab = $_GET['tab'] ?? 'galeria';
       </div>
     </div>
 
+    <?php elseif ($tab === 'backups'): ?>
+    <!-- ── COPIAS DE SEGURIDAD ──────────────────────────────── -->
+    <div class="card mb-4">
+      <div class="card-header py-3">↩️ Copias de seguridad</div>
+      <div class="card-body">
+        <p class="text-muted small">Cada guardado conserva una versión anterior. Restaura una copia solo si quieres volver a ese contenido.</p>
+        <?php $revisions = listContentRevisions(25); ?>
+        <?php if (!$revisions): ?>
+          <p class="text-muted mb-0">Todavía no hay copias guardadas.</p>
+        <?php else: ?>
+          <div class="table-responsive">
+            <table class="table align-middle">
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Contenido</th>
+                  <th class="text-end">Acción</th>
+                </tr>
+              </thead>
+              <tbody>
+                <?php foreach ($revisions as $revision): ?>
+                  <tr>
+                    <td class="text-nowrap"><?= htmlspecialchars($revision['created_at']) ?></td>
+                    <td class="small text-muted">
+                      <?= (int) $revision['galeria_count'] ?> fotos ·
+                      <?= (int) $revision['servicios_count'] ?> servicios ·
+                      <?= (int) $revision['testimonios_count'] ?> testimonios
+                    </td>
+                    <td class="text-end">
+                      <form method="post" onsubmit="return confirm('¿Restaurar esta copia? Se guardará una copia del contenido actual antes de cambiarlo.')">
+                        <input type="hidden" name="accion" value="restore_revision" />
+                        <input type="hidden" name="revision_id" value="<?= (int) $revision['id'] ?>" />
+                        <button class="btn btn-outline-danger btn-sm">Restaurar</button>
+                      </form>
+                    </td>
+                  </tr>
+                <?php endforeach; ?>
+              </tbody>
+            </table>
+          </div>
+        <?php endif; ?>
+      </div>
+    </div>
+
     <?php endif; ?>
   </div><!-- /main-content -->
 </div><!-- /d-flex -->
@@ -672,6 +775,69 @@ document.addEventListener('click', event => {
     return;
   }
   event.target.closest('.video-admin-item').remove();
+});
+
+const gallery = document.getElementById('galeria-actual');
+const orderStatus = document.getElementById('gallery-order-status');
+let draggedPhoto = null;
+
+function galleryItems() {
+  return [...document.querySelectorAll('.foto-item[data-foto]')];
+}
+
+if (gallery) {
+  gallery.addEventListener('dragstart', event => {
+    const item = event.target.closest('.foto-item[data-foto]');
+    if (!item) return;
+    draggedPhoto = item;
+    item.classList.add('dragging');
+    event.dataTransfer.effectAllowed = 'move';
+  });
+
+  gallery.addEventListener('dragend', () => {
+    draggedPhoto?.classList.remove('dragging');
+    draggedPhoto = null;
+  });
+
+  gallery.addEventListener('dragover', event => {
+    event.preventDefault();
+    const target = event.target.closest('.foto-item[data-foto]');
+    if (!draggedPhoto || !target || target === draggedPhoto) return;
+    const rect = target.getBoundingClientRect();
+    const afterTarget = event.clientX > rect.left + rect.width / 2;
+    gallery.insertBefore(draggedPhoto, afterTarget ? target.nextSibling : target);
+    if (orderStatus) {
+      orderStatus.textContent = 'Orden pendiente de guardar.';
+      orderStatus.className = 'order-status small text-warning';
+    }
+  });
+}
+
+document.getElementById('save-gallery-order')?.addEventListener('click', async () => {
+  const order = galleryItems().map(item => item.dataset.foto);
+  const body = new FormData();
+  body.append('accion', 'reorder_galeria');
+  body.append('orden', JSON.stringify(order));
+
+  if (orderStatus) {
+    orderStatus.textContent = 'Guardando orden...';
+    orderStatus.className = 'order-status small text-muted';
+  }
+
+  try {
+    const response = await fetch('index.php?tab=galeria', { method: 'POST', body });
+    const result = await response.json();
+    if (!result.ok) throw new Error('Respuesta inesperada');
+    if (orderStatus) {
+      orderStatus.textContent = 'Orden guardado.';
+      orderStatus.className = 'order-status small text-success';
+    }
+  } catch (error) {
+    if (orderStatus) {
+      orderStatus.textContent = 'No se pudo guardar el orden. Recarga y prueba de nuevo.';
+      orderStatus.className = 'order-status small text-danger';
+    }
+  }
 });
 </script>
 </body>
