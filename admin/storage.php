@@ -4,7 +4,7 @@ require_once __DIR__ . '/config.php';
 function defaultContent(): array {
     return [
         'inicio' => [
-            'tema_menu' => 'claro',
+            'tema_menu' => 'azul',
             'video_id' => '',
             'mision_texto' => '',
             'premio_titulo' => '',

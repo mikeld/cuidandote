@@ -9,8 +9,20 @@
   } catch { return; }
 
   const page = document.body.dataset.page;
-  const temaMenu = data.inicio?.tema_menu === 'azul' ? 'azul' : 'claro';
-  document.body.classList.toggle('tema-menu-azul', temaMenu === 'azul');
+  const temasMenu = ['azul', 'turquesa', 'rosa'];
+  const temaMenu = temasMenu.includes(data.inicio?.tema_menu) ? data.inicio.tema_menu : 'azul';
+  document.body.classList.remove('tema-menu-azul', 'tema-menu-turquesa', 'tema-menu-rosa');
+  document.body.classList.add(`tema-menu-${temaMenu}`);
+
+  const navLogo = document.querySelector('.nav__logo img');
+  if (navLogo) {
+    const logoSrc = {
+      azul: 'assets/logo-fondo-azul.png',
+      turquesa: 'assets/logo-fondo-turquesa.png',
+      rosa: 'assets/logo-fondo-rosa.png'
+    }[temaMenu];
+    navLogo.src = logoSrc;
+  }
 
   // ── Helpers ──────────────────────────────────────────────────────
   function set(id, html) {

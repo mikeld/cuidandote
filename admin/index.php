@@ -120,8 +120,8 @@ if ($loggedIn && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
     // Guardar textos de inicio
     if ($accion === 'guardar_inicio') {
-        $temaMenu = $_POST['tema_menu'] ?? 'claro';
-        $content['inicio']['tema_menu']     = in_array($temaMenu, ['claro', 'azul'], true) ? $temaMenu : 'claro';
+        $temaMenu = $_POST['tema_menu'] ?? 'azul';
+        $content['inicio']['tema_menu']     = in_array($temaMenu, ['azul', 'turquesa', 'rosa'], true) ? $temaMenu : 'azul';
         $content['inicio']['mision_texto']  = trim($_POST['mision_texto'] ?? '');
         $content['inicio']['premio_titulo'] = trim($_POST['premio_titulo'] ?? '');
         $content['inicio']['premio_texto']  = trim($_POST['premio_texto'] ?? '');
@@ -605,20 +605,27 @@ $tab = $_GET['tab'] ?? 'galeria';
         <form method="post">
           <input type="hidden" name="accion" value="guardar_inicio" />
           <?php $ini = $content['inicio']; ?>
+          <?php $temaActual = in_array(($ini['tema_menu'] ?? 'azul'), ['azul', 'turquesa', 'rosa'], true) ? $ini['tema_menu'] : 'azul'; ?>
           <div class="mb-4">
             <label class="form-label fw-semibold">Tema del menú</label>
             <div class="d-flex flex-column gap-2">
               <label class="border rounded p-3">
-                <input type="radio" name="tema_menu" value="claro" class="form-check-input me-2"
-                  <?= (($ini['tema_menu'] ?? 'claro') !== 'azul') ? 'checked' : '' ?> />
-                <strong>Claro</strong>
-                <span class="text-muted small d-block ms-4">Menú superior blanco con el logo en azul.</span>
+                <input type="radio" name="tema_menu" value="azul" class="form-check-input me-2"
+                  <?= $temaActual === 'azul' ? 'checked' : '' ?> />
+                <strong>Azul</strong>
+                <span class="text-muted small d-block ms-4">#35889b · PANTONE P120-13C · logo adaptado para contraste.</span>
               </label>
               <label class="border rounded p-3">
-                <input type="radio" name="tema_menu" value="azul" class="form-check-input me-2"
-                  <?= (($ini['tema_menu'] ?? 'claro') === 'azul') ? 'checked' : '' ?> />
-                <strong>Azul</strong>
-                <span class="text-muted small d-block ms-4">Menú azul con marca central en blanco y enlaces claros.</span>
+                <input type="radio" name="tema_menu" value="turquesa" class="form-check-input me-2"
+                  <?= $temaActual === 'turquesa' ? 'checked' : '' ?> />
+                <strong>Turquesa</strong>
+                <span class="text-muted small d-block ms-4">#66c3ce · PANTONE P124-5C · variante luminosa.</span>
+              </label>
+              <label class="border rounded p-3">
+                <input type="radio" name="tema_menu" value="rosa" class="form-check-input me-2"
+                  <?= $temaActual === 'rosa' ? 'checked' : '' ?> />
+                <strong>Rosa</strong>
+                <span class="text-muted small d-block ms-4">#c56faa · PANTONE P81-3C · acento turquesa #66c3ce.</span>
               </label>
             </div>
           </div>
